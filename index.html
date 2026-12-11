@@ -1771,7 +1771,8 @@ function render() {
 }
 function pathFit() { document.querySelectorAll('.path.mini').forEach(el => { let z = 60; el.style.setProperty('--sz', z + 'px'); while (z > 14 && (el.scrollHeight > el.clientHeight + 1 || el.scrollWidth > el.clientWidth + 1)) { z -= 1; el.style.setProperty('--sz', z + 'px'); } }); }
 function qFit() { document.querySelectorAll('.qp').forEach(el => { let z = 110; el.style.setProperty('--qs', z + 'px'); while (z > 30 && (el.scrollHeight > el.clientHeight + 1 || el.scrollWidth > el.clientWidth + 1)) { z -= 2; el.style.setProperty('--qs', z + 'px'); } }); }
-window.addEventListener('beforeprint', () => setTimeout(() => { pathFit(); qFit(); }, 0));
+function llFit() { const a = D.acts.find(x => x.tipo === 'conteo'); if (!a || V.blank) return; document.querySelectorAll('.pt .llw').forEach(lw => { const sv = lw.querySelector('svg'); if (!sv || !/enrolados/.test(sv.getAttribute('aria-label') || '')) return; const b = lw.closest('.ptb'), t = b && b.querySelector('.llt'); if (!b) return; const cs = getComputedStyle(b), W = b.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight), H = b.clientHeight - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom) - (t ? t.offsetHeight + 8 : 0); if (W <= 0 || H <= 0) return; const w = curW(), n = lpath(a, w).tot + 1; let best = 12, bz = 0; for (let c = 5; c <= 40; c++) { const z = Math.min(W / c, H / Math.ceil(n / c)); if (z > bz + 0.01) { bz = z; best = c; } } const r = Math.ceil(n / best); if (lw.dataset.c == best + 'x' + n) return; lw.dataset.c = best + 'x' + n; lw.style.aspectRatio = best + '/' + r; lw.innerHTML = pathSvg(a, w, best); }); }
+window.addEventListener('beforeprint', () => setTimeout(() => { pathFit(); qFit(); llFit(); }, 0));
 function fit() {
   const f = $('#fit'), s = $('#stage'); if (!f || !s) return;
   if (window.innerWidth <= 860 && !window.matchMedia('print').matches) { f.style.width = ''; f.style.height = ''; s.style.transform = 'none'; return; }
@@ -1782,7 +1783,7 @@ function fit() {
   f.style.width = 1920 * k + 'px'; f.style.height = Hh + 'px';
   /* filas: llenan el alto disponible; si no caben (mín. 30 px), aparece el scroll de la lista */
   const tw = s.querySelector('.tw'), th = s.querySelector('.tbl thead'), n = s.querySelectorAll('.tbl tbody tr').length;
-  pathFit(); qFit();
+  pathFit(); qFit(); llFit();
   const pb = s.querySelector('.pls:not(.tplp) .plb'); if (pb) { const pr = pb.querySelectorAll('.plr').length; if (pr) { pb.style.setProperty('--prh', '30px'); const rh = Math.max(17, Math.min(40, Math.floor(pb.clientHeight / pr))); pb.style.setProperty('--prh', rh + 'px'); } }
   if (tw && th && n) { const rh = Math.max(30, Math.floor((tw.clientHeight - th.offsetHeight - 2) / n)); tw.style.setProperty('--rh', rh + 'px'); }
 }

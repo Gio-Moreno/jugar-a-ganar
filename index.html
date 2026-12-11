@@ -1166,6 +1166,11 @@ body.touring .tqb{display:none}
  .pir .pib *{min-width:0}
  .lre,.llt em{white-space:nowrap}
 }
+/* v66: plantilla lista sin número fijo de personas */
+.tplp .plb.tfree{overflow:hidden!important;display:flex;flex-direction:column}
+.tplp .plb.tfree .plr{flex:1 1 0;min-height:0!important;height:auto!important;border-bottom:1px solid #E3E7EF!important;padding:0!important}
+.tplp .plb.tfree .plr b{border:0!important;margin:0!important}
+.tplp .plb.tfree .tcol{align-self:stretch;border-left:1px dashed #E3E7EF}
 </style>
 </head>
 <body>
@@ -1415,7 +1420,7 @@ function destCard(w, id) {
    <span class="dsr">${im('trophy', 64)}</span></button>`;
 }
 function plist(w) {
-  if (BL()) return `<section class="pls tplp">${destCard(w, '')}<div class="plr plh"><span></span><span>Participante</span>${D.acts.map(a => `<span class="ph${kOf(a)}" title="${esc(a.nombre)}">${kOf(a) === 3 ? flame(1, 16) : `<span class="pti">${KI[kOf(a)] || MI.ing}</span>`}</span>`).join('')}</div><div class="plb">${active().map(() => `<div class="plr"><span class="prk"></span><span class="ln"><span class="ava avt"></span><b></b></span>${D.acts.map(() => '<span class="tbx"></span>').join('')}</div>`).join('')}</div></section>`;
+  if (BL()) return `<section class="pls tplp">${destCard(w, '')}<div class="plr plh"><span></span><span>Participante</span>${D.acts.map(a => `<span class="ph${kOf(a)}" title="${esc(a.nombre)}">${kOf(a) === 3 ? flame(1, 16) : `<span class="pti">${KI[kOf(a)] || MI.ing}</span>`}</span>`).join('')}</div><div class="plb tfree">${Array.from({length: 32}, () => `<div class="plr"><span class="prk"></span><span class="ln"><b></b></span>${D.acts.map(() => '<span class="tcol"></span>').join('')}</div>`).join('')}</div></section>`;
   const ps = ordered(w), dst = autoDest(w);
   const cell = (p, a) => { const m = M(p, a, w), k = kOf(a);
     if (a.tipo === 'porcentaje') { const c = LVL(m.has ? m.v : null, a.umbral)[1]; return `<span class="pv1 ${c}">${m.has ? m.v + '%' : '—'}</span>`; }

@@ -1105,6 +1105,67 @@ body.touring .tqb{display:none}
  .lrs>.lrh{position:sticky;left:0;max-width:calc(100vw - 52px)}
 }
 @media screen and (max-width:860px){.lrs .lrr>.ln{position:sticky;left:0;background:#fff;z-index:2}.lrs .lrr.dest>.ln,.lrs .lrr.on>.ln{background:inherit}}
+/* v65: celular angosto */
+@media screen and (max-width:860px){
+ .tb{display:grid!important;grid-template-columns:auto auto 1fr;align-items:center}
+ .tb .sp{display:none!important}
+ .tb #lgo{grid-column:auto}
+ .path{--sz:38px!important;gap:7px!important}
+ .lrs .lrr>.ln{box-shadow:-24px 0 0 #fff;margin-right:-16px;padding-right:16px;align-self:stretch;display:flex;align-items:center}
+ .lrs>.lhh>.ln{background:#fff}
+}
+@media screen and (max-width:560px){
+ .tb{grid-template-columns:1fr 1fr!important}
+ .tb>*{width:100%!important;justify-content:center;box-sizing:border-box}
+ .tb #ing{grid-column:1/-1}
+ .stage{padding:8px!important;gap:10px!important}
+ .stage>.hd .brand{gap:10px!important;align-items:center;flex-wrap:nowrap!important}
+ .stage>.hd .logo{width:38px!important;height:38px!important}
+ .stage>.hd h1,.stage>.hd .h1b{font-size:20px!important;gap:6px!important}
+ .vtabs .vt{font-size:13px!important;padding:6px 10px!important}
+ /* destacado */
+ .dsc{padding:12px!important;gap:10px!important}
+ .dsc .dsa .ava,.dsc .dsa img.ava{width:58px!important;height:58px!important}
+ .dsc .dst b{font-size:20px!important;white-space:normal!important}
+ .dsc .dst em{font-size:10px!important}
+ .dsc .dsu{font-size:11px!important}
+ .dsc .dsr img{width:48px!important;height:48px!important}
+ /* lista */
+ .pls{padding:10px!important}
+ .pls .plr{grid-template-columns:18px minmax(0,1fr) 38px 38px 40px 74px!important;gap:4px!important;font-size:13px!important;padding:0 2px!important}
+ .pls .plr .ln{gap:6px!important}
+ .pls .plr .ln .ava{width:26px!important;height:26px!important;flex:none}
+ .pls .plr .ln b{font-size:13.5px!important}
+ .pls .plr>*{font-size:12.5px!important}
+ /* carta */
+ .quad{grid-template-columns:1fr!important}
+ .qd{min-height:0!important}
+ .qd *{min-width:0}
+ .lanes h3,.lanes>header{flex-wrap:wrap}
+ /* llamas */
+ .llbig b{font-size:60px!important}.llbig small{font-size:22px!important}
+ .lcg{grid-template-columns:1fr!important}
+ .lcg .lf{flex-wrap:nowrap!important}
+ /* dinero */
+ .thm2s .thw{max-width:340px;margin:0 auto}
+}
+@media screen and (max-width:560px){
+ .tb #ing{grid-column:auto!important}
+ .pls .plr{grid-template-columns:16px minmax(0,1fr) 36px 36px 36px 84px!important}
+ .pls .plr>*{white-space:nowrap!important}
+ .lpw .path{gap:6px!important;justify-content:center}
+ .lpw .path .sk{width:36px!important;height:36px!important;font-size:11px!important}
+ .lpw .path .sk .ava,.lpw .path .sk>img{width:30px!important;height:30px!important;font-size:10px!important}
+ .lpw .path .sk .stk,.lpw .path .sk.goal .stk{width:32px!important;height:32px!important}
+ .lpw .path .sk small,.lpw .path .sk i{transform:scale(.75)}
+}
+@media screen and (max-width:560px){
+ .pir{grid-template-columns:118px minmax(0,1fr) 40px!important;display:grid!important;gap:8px!important}
+ .pir .pib{min-width:0;width:100%}
+ .pir *{min-width:auto}
+ .pir .pib *{min-width:0}
+ .lre,.llt em{white-space:nowrap}
+}
 </style>
 </head>
 <body>

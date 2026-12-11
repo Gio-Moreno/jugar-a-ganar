@@ -1171,6 +1171,16 @@ body.touring .tqb{display:none}
 .tplp .plb.tfree .plr{flex:1 1 0;min-height:0!important;height:auto!important;border-bottom:1px solid #E3E7EF!important;padding:0!important}
 .tplp .plb.tfree .plr b{border:0!important;margin:0!important}
 .tplp .plb.tfree .tcol{align-self:stretch;border-left:1px dashed #E3E7EF}
+/* v67: lista principal escala con la altura disponible */
+@media screen and (min-width:861px){
+ .pls:not(.tplp) .plb .plr{flex:0 0 var(--prh,30px)!important;height:var(--prh,30px)!important;min-height:0!important;max-height:none!important;font-size:min(14px,calc(var(--prh,30px) * .5))!important}
+ .pls:not(.tplp) .plb .plr .ln b{font-size:min(15px,calc(var(--prh,30px) * .54))!important}
+ .pls:not(.tplp) .plb .plr .ln .ava{width:min(26px,calc(var(--prh,30px) - 5px))!important;height:min(26px,calc(var(--prh,30px) - 5px))!important;font-size:min(10px,calc(var(--prh,30px) * .35))!important}
+ .pls:not(.tplp) .plb .plr>span{font-size:min(14px,calc(var(--prh,30px) * .5))}
+ .pls:not(.tplp) .plb .plr small{font-size:min(11px,calc(var(--prh,30px) * .4))!important}
+ .pls:not(.tplp) .plb .plr .ln img.gst,.pls:not(.tplp) .plb .plr .ln>img{width:min(20px,calc(var(--prh,30px) - 6px))!important;height:auto!important}
+}
+@media screen and (min-width:861px){.pls:not(.tplp) .plb .plr>*{white-space:nowrap!important}.pls:not(.tplp) .plb .plr{grid-template-columns:18px minmax(0,1fr) 40px 38px 40px 96px!important}}
 </style>
 </head>
 <body>
@@ -1770,6 +1780,7 @@ function fit() {
   /* filas: llenan el alto disponible; si no caben (mín. 30 px), aparece el scroll de la lista */
   const tw = s.querySelector('.tw'), th = s.querySelector('.tbl thead'), n = s.querySelectorAll('.tbl tbody tr').length;
   pathFit(); qFit();
+  const pb = s.querySelector('.pls:not(.tplp) .plb'); if (pb) { const pr = pb.querySelectorAll('.plr').length; if (pr) { pb.style.setProperty('--prh', '30px'); const rh = Math.max(17, Math.min(40, Math.floor(pb.clientHeight / pr))); pb.style.setProperty('--prh', rh + 'px'); } }
   if (tw && th && n) { const rh = Math.max(30, Math.floor((tw.clientHeight - th.offsetHeight - 2) / n)); tw.style.setProperty('--rh', rh + 'px'); }
 }
 

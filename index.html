@@ -1691,7 +1691,7 @@ function thermo(g, enMeta, n, vert) {
   <image href="${IMG.medal}" x="262" y="62" width="56" height="56"/><image href="${IMG.medal}" x="528" y="62" width="56" height="56"/>
   ${box(262, 144, 'coin', 'Recaudado', COP(g.v))}${box(427, 144, 'chartup', 'Avance', g.pct + '%')}${box(262, 214, 'hourglass', 'Faltan', COP(Math.max(0, g.goal - g.v)))}${box(427, 214, 'check', 'Cumplieron meta', enMeta + ' de ' + n)}
 `, al = `role="img" aria-label="Termómetro: ${COP(g.v)} de ${COP(g.goal)}, ${g.pct}%"`;
-  return vert ? `<svg class="thsvg" viewBox="0 0 350 594" preserveAspectRatio="xMidYMid meet" ${al}>${defs}<g transform="translate(52,0)">${th}</g><g transform="translate(-248,302)">${mt}</g></svg>` : `<svg class="thsvg" viewBox="0 0 600 296" preserveAspectRatio="xMidYMid meet" ${al}>${defs}${th}${mt}</svg>`;
+  return vert ? `<svg class="thsvg" viewBox="0 0 350 594" preserveAspectRatio="xMidYMid meet" ${al}>${defs}<g transform="translate(52,0)">${th}</g><g transform="translate(-248,302)">${mt}</g></svg>` : `<svg class="thsvg" viewBox="0 0 656 296" preserveAspectRatio="xMidYMid meet" ${al}>${defs}${th}<g transform="translate(56,0)">${mt}</g></svg>`;
 }
 let SVGN = 0;
 function avSvg(p, cx, cy, r) {

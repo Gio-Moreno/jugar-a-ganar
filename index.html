@@ -1934,7 +1934,7 @@ function vLR(a, w) {
     const mt = ls.length < 2 ? (ls.some(l => l.tipo === 'grupo') ? 'staff' : 'grupo') : '';
     const miss = mt ? `<div class="l3r"><button class="l3add" data-lne="new|${esc(p.id)}|${mt}">+ Agregar línea ${mt}</button></div>` : '';
     const rk = RK[p.id], lv = pp == null ? (ls.length ? (Dd > 0 ? ['spark', 'En camino', 'a'] : ['seed', 'Arrancando', 'z']) : ['lock', 'Sin líneas', 'z']) : pp >= 100 ? ['trophy', 'Imparable', 'g'] : pp >= 80 ? ['rocket', 'En racha', 'g'] : pp >= 40 ? ['spark', 'En camino', 'a'] : ['seed', 'Arrancando', 'r'], st = rk ? ['m' + rk, 'Top ' + rk + ' del grupo'] : lv;
-    return `<article class="lc3 v${lv[2]}"><div class="l3av" title="${st[1]}">${avatar(p)}<span class="l3lv">${im(st[0], 30)}</span></div><div class="l3c"><div class="l3n"><b>${esc(NM[p.id])}</b>${pp != null ? `<span class="lcpp ${TLc(pp)}">${pp}%</span>` : ''}</div>${lines}${miss}</div></article>`;
+    return `<article class="lc3 v${lv[2]}"><div class="l3av"${/seed|lock/.test(st[0]) ? '' : ` title="${st[1]}"`}>${avatar(p)}${/seed|lock/.test(st[0]) ? '' : `<span class="l3lv">${im(st[0], 30)}</span>`}</div><div class="l3c"><div class="l3n"><b>${esc(NM[p.id])}</b>${pp != null ? `<span class="lcpp ${TLc(pp)}">${pp}%</span>` : ''}</div>${lines}${miss}</div></article>`;
   };
   const RK = {}; people.filter(x => x.Dd > 0).sort((x, y) => (y.pp ?? -1) - (x.pp ?? -1) || y.Dd - x.Dd).slice(0, 3).forEach((x, i) => RK[x.p.id] = i + 1);
   const body = people.slice().sort((x, y) => (y.pp ?? -1) - (x.pp ?? -1) || y.Dd - x.Dd || x.p.nombre.localeCompare(y.p.nombre)).map(card).join('');

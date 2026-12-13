@@ -1402,6 +1402,29 @@ body.touring .tqb{display:none}
 .lcm .lsq{height:16px;border-radius:4px}
 .lcm .lsq.now{box-shadow:none!important}.lcm .lsq.now.z,.lcm .lsq.now.r{background:#DCD9F7;outline:1.5px solid #4A43AA;outline-offset:-1.5px}
 .lcm .lsq.fut{border-width:1px}
+/* v88: grupos por desempeño, sin bordes de color */
+.lns2>.lgw{flex:1;min-height:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;padding-top:8px;overflow:hidden}
+.lgs{background:#F6F7FB;border-radius:18px;padding:10px;display:flex;flex-direction:column;min-height:0}
+.lgh{display:flex;align-items:center;gap:10px;padding:2px 4px 10px}
+.lgh div{display:flex;flex-direction:column;line-height:1.15;flex:1}.lgh b{font-size:17px;font-weight:800;color:#15133A}.lgh small{font-size:12px;color:var(--mut);font-weight:600}
+.lgc{font-size:18px;font-weight:800;color:#15133A;background:#fff;border-radius:12px;min-width:36px;text-align:center;padding:4px 8px;box-shadow:0 1px 3px rgba(30,28,61,.08)}
+.lgg{flex:1;min-height:0;overflow-y:auto;display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));grid-auto-rows:max-content;gap:10px;align-content:start;scrollbar-width:thin}
+.lcard,.lcard.sr,.lcard.sg{background:#fff;border:1px solid #E6E8EE;box-shadow:none;padding:10px 11px;gap:7px}
+.lcard::before{display:none!important}
+.lcl,.lcl.grupo,.lcl.staff{border:0;border-left:0;background:#F7F8FB;border-radius:10px;padding:6px 8px;gap:6px}
+.lcpp{font-size:15px;font-weight:800;color:#15133A}
+.lcadd{all:unset;cursor:pointer;width:24px;height:24px;border-radius:8px;display:grid;place-items:center;font-weight:800;color:var(--mut);background:#F1F2F6}.lcadd:hover{color:#4A43AA;background:#EEF0FB}.lcadd:focus-visible{outline:2px solid #4A43AA}
+.lcm{gap:6px}
+.lwb{position:relative;flex:1;height:30px;border-radius:9px;background:#E9EBF2;overflow:hidden;display:flex;align-items:center;justify-content:center}
+.lwb i{position:absolute;left:0;top:0;bottom:0;background:linear-gradient(90deg,#F87171,#FB923C);border-radius:9px;transition:width .25s}
+.lwb.full i{background:linear-gradient(90deg,#E39A00,#FFD966)}
+.lwb b{position:relative;font-size:14px;font-weight:800;color:#15133A}.lwb b small{font-size:11px;color:#4B4A63}.lwb b em{font-style:normal;font-size:10.5px;font-weight:600;color:#4B4A63}
+.lwb .stk{position:absolute;right:6px;width:20px;height:20px}
+.lcm .lcb{width:30px;height:30px;flex:none}
+.lcm .lcb[data-lc$="|1"]{background:linear-gradient(135deg,#C62835,#EF4444)}
+@media screen and (max-width:860px){.lns2>.lgw{grid-template-columns:1fr;overflow:visible}.lgg{overflow:visible}.lrs.lns2>.lrb.lgw{min-width:0!important}}
+@media print{.lcadd{display:none}}
+.lch .lne{margin-left:auto}.lch .lcpc+.lne{margin-left:0}
 </style>
 </head>
 <body>
@@ -1833,26 +1856,26 @@ function vLR(a, w) {
   best.sort((x, y) => y.s - x.s || y.d - x.d); best = best.slice(0, 3);
   const strip = (l, x) => { let o = ''; const g = goalW(x); for (let s = x.ws; s <= N(); s++) { const n = +val(l.p, l.id, s) || 0, fut = s > w, met = g ? n >= g : n > 0, tl = fut ? 'fut' : met ? 'g' : n ? 'a' : (closed(s) && (g || x.exp)) ? 'r' : 'z'; o += `<i class="lsq ${tl}${s === w ? ' now' : ''}" title="Semana ${s}: ${n}${g ? ' de ' + g : ''}">${fut ? '' : met ? im('gstar', 18) : n || ''}</i>`; } return o; };
   const PILL = {g: ['gstar', 'Al día'], a: ['hourglass', 'Atento'], r: ['stop', 'En riesgo'], z: ['hourglass', 'En plazo'], off: ['lock', 'No cuenta aún']};
-  const ORD = {r: 0, a: 1, z: 2, g: 3, n: 4};
-  const cards = rowsP.map(({p, m, ls}) => { const act = ls.filter(l => l.activa), sts = act.map(l => stOf(l, lnM(l, w))), pst = !ls.length ? 'n' : sts.includes('r') ? 'r' : sts.includes('a') ? 'a' : sts.length && sts.every(s => s === 'g') ? 'g' : 'z'; return {p, m, ls, pst}; })
-    .sort((x, y) => ORD[x.pst] - ORD[y.pst] || (x.m.rpct ?? 999) - (y.m.rpct ?? 999) || x.p.nombre.localeCompare(y.p.nombre));
-  const PST = {r: ['stop', 'En riesgo'], a: ['hourglass', 'Atento'], z: ['hourglass', 'En plazo'], g: ['gstar', 'Al día'], n: ['seed', 'Sin líneas']};
-  const body = cards.map(({p, m, ls, pst}) => {
-    const lvl = !m.has ? im('seed', 34) : m.pass && m.d ? im('medal', 34) : m.d ? im('rocket', 34) : im('seed', 34);
-    const hasS = ls.some(l => l.tipo === 'staff'), hasG = ls.some(l => l.tipo === 'grupo');
-    const add = (!hasG ? `<button class="lna" data-lne="new|${esc(p.id)}|grupo">+ Línea del grupo</button>` : '') + (!hasS ? `<button class="lna" data-lne="new|${esc(p.id)}|staff">+ Línea del staff</button>` : '');
-    const lines = ls.map(l => { const x = lnM(l, w), st = stOf(l, x), lim = goalW(x), sk = streak(l, x), done = x.d >= x.meta;
-      return `<div class="lcl ${l.tipo}${l.activa ? '' : ' off'}"><div class="lch"><b class="lnk ${l.tipo}">${l.tipo === 'staff' ? 'Staff' : 'Grupo'}</b><span class="lnf">${esc(lnFreq(l))}</span>${sk >= 2 ? `<span class="lnsk">${im('fire', 16)}${sk}</span>` : ''}${done ? `<span class="lnsk gold">${im('trophy', 16)}</span>` : ''}<span class="lcpc ${st === 'off' ? 'z' : st}" title="${x.d} de ${x.meta} en todo el proceso">${x.pct}%</span><button class="lne" data-lne="${esc(l.id)}" title="Ver y editar la línea" aria-label="Ver y editar la línea ${l.tipo} de ${esc(NM[p.id])}">${pen}</button></div>
-      <div class="lcm">${w < x.ws ? `<em class="mut">Inicia sem. ${x.ws}</em>` : `<span class="lnc"><button class="lcb" data-lc="${esc(l.id)}|-1" aria-label="Restar evidencia">−</button><b>${x.wk}<small>${lim ? '/' + lim : ''}</small></b><button class="lcb" data-lc="${esc(l.id)}|1" aria-label="Sumar evidencia">+</button></span>`}<span class="lnw">${strip(l, x)}</span></div>
-</div>`; }).join('');
-    return `<article class="lcard s${pst}"><header class="lcp">${avatar(p)}<div class="lcn"><b>${esc(NM[p.id])}</b>${p.equipo ? `<small>${esc(p.equipo)}</small>` : ''}</div><span class="vxs ${pst === 'n' ? 'z' : pst}">${im(PST[pst][0], 18)}${PST[pst][1]}</span>${lvl}</header>${lines || '<div class="lce">Sin líneas rojas todavía</div>'}${add ? `<div class="lnad">${add}</div>` : ''}</article>`;
-  }).join('');
+  const PW = {dia: 1, semana: 1, quincena: 2, mes: 4};
+  const td0 = new Date(), tday = new Date(td0.getFullYear(), td0.getMonth(), td0.getDate()), wkFrac = s => { const ws0 = new Date(start().getTime() + (s - 1) * 7 * 864e5); return Math.max(0, Math.min(1, (tday - ws0) / 864e5 / 7)); };
+  const pace = (l, x) => { if (!l.activa || w < x.ws) return {e: 0, d: x.d}; let e = 0; for (let s = x.ws; s <= w; s++) e += x.r * (s < wn ? 1 : s === wn ? wkFrac(s) : 0); return {e, d: x.d}; };
+  const perOf = (l, x) => { const k = PW[l.periodo] || 1, g = k === 1 ? Math.max(1, Math.round(x.r)) : Math.max(1, +l.veces || 1); let n = 0; const s0 = k === 1 ? w : Math.max(x.ws, w - ((w - x.ws) % k)); for (let s = s0; s <= w && s < s0 + k; s++) n += +val(l.p, l.id, s) || 0; return {n, g, lab: k === 1 ? 'esta semana' : k === 2 ? 'esta quincena' : 'este mes'}; };
+  const people = rowsP.map(({p, m, ls}) => { let E = 0, Dd = 0; ls.filter(l => l.activa).forEach(l => { const x = lnM(l, w), q = pace(l, x); E += q.e; Dd += q.d; }); const pp = E >= .5 ? Math.round(Dd / E * 100) : null; const grp = !ls.length ? 'b' : pp == null ? (Dd > 0 ? 'a' : 'p') : pp >= 80 ? 'a' : pp >= 40 ? 'p' : 'b'; return {p, m, ls, pp, Dd, grp}; });
+  const card = ({p, ls, pp}) => {
+    const add = ls.length < 2 ? `<button class="lcadd" data-lne="new|${esc(p.id)}|${ls.some(l => l.tipo === 'grupo') ? 'staff' : 'grupo'}" title="Agregar línea" aria-label="Agregar línea a ${esc(NM[p.id])}">+</button>` : '';
+    const lines = ls.map(l => { const x = lnM(l, w), q = pace(l, x), lp = q.e >= .5 ? Math.round(q.d / q.e * 100) : null, per = perOf(l, x), full = per.n >= per.g, sk = streak(l, x), done = x.d >= x.meta, tl = lp == null ? 'z' : TLc(lp);
+      return `<div class="lcl${l.activa ? '' : ' off'}"><div class="lch"><b class="lnk ${l.tipo}">${l.tipo === 'staff' ? 'Staff' : 'Grupo'}</b><span class="lnf">${esc(lnFreq(l))}</span>${sk >= 2 ? `<span class="lnsk">${im('fire', 16)}${sk}</span>` : ''}${done ? `<span class="lnsk gold">${im('trophy', 16)}</span>` : ''}${lp == null ? '' : `<span class="lcpc ${tl}" title="Ritmo a la fecha: ${q.d} de ${Math.round(q.e * 10) / 10} esperadas">${lp}%</span>`}<button class="lne" data-lne="${esc(l.id)}" title="Ver y editar la línea" aria-label="Ver y editar la línea ${l.tipo} de ${esc(NM[p.id])}">${pen}</button></div>
+      <div class="lcm">${w < x.ws ? `<em class="mut">Inicia semana ${x.ws}</em>` : `<button class="lcb" data-lc="${esc(l.id)}|-1" aria-label="Restar evidencia">−</button><span class="lwb${full ? ' full' : ''}"><i style="width:${Math.min(100, per.n / per.g * 100)}%"></i><b>${per.n}<small>/${per.g}</small> <em>${per.lab}</em></b>${full ? im('gstar', 22) : ''}</span><button class="lcb" data-lc="${esc(l.id)}|1" aria-label="Sumar evidencia">+</button>`}</div></div>`; }).join('');
+    return `<article class="lcard"><header class="lcp">${avatar(p)}<div class="lcn"><b>${esc(NM[p.id])}</b>${p.equipo ? `<small>${esc(p.equipo)}</small>` : ''}</div>${pp != null ? `<span class="lcpp">${pp}%</span>` : ''}${add}</header>${lines || '<div class="lce">Sin líneas rojas todavía</div>'}</article>`;
+  };
+  const GR = [['a', 'rocket', 'Activos', 'Van al ritmo o por encima'], ['p', 'chartup', 'Promedio', 'Avanzando, pueden dar más'], ['b', 'stop', 'Bajo', 'Necesitan acompañamiento']];
+  const body = GR.map(([k, ic, t, sub]) => { const ps3 = people.filter(x => x.grp === k).sort((x, y) => (y.pp ?? -1) - (x.pp ?? -1) || y.Dd - x.Dd || x.p.nombre.localeCompare(y.p.nombre)); return `<div class="lgs lg${k}"><header class="lgh">${im(ic, 36)}<div><b>${t}</b><small>${sub}</small></div><span class="lgc">${ps3.length}</span></header><div class="lgg">${ps3.length ? ps3.map(card).join('') : '<div class="lce">Nadie en este grupo por ahora</div>'}</div></div>`; }).join('');
   const gp = gE ? Math.round(gD / gE * 100) : null;
   const med = ['m1', 'm2', 'm3'];
   const podio = best.length ? best.map((b, i) => { const p = D.parts.find(q => q.id === b.l.p); return `<span class="lrbp">${im(med[i], 30)}${p ? avatar(p) : ''}<span><b>${esc(NM[b.l.p] || '')}</b><small>${b.s >= 1 ? (b.s === 1 ? '1 semana cumplida' : b.s + ' semanas seguidas') : b.d + (b.d === 1 ? ' evidencia' : ' evidencias')}</small></span></span>`; }).join('') : `<span class="lrbp empty">${im('spark', 26)}<span><b>¡Arranca la carrera!</b><small>Las mejores rachas aparecen aquí</small></span></span>`;
   return `<section class="lrs lns2"><header class="lrh">${im('trophy', 64)}<div class="lrt"><h3>Líneas rojas · semana ${w}</h3><span class="mut">Suma con <b>+</b> cada evidencia que llega al WhatsApp · el lápiz muestra y edita la línea</span><div class="lrpod">${podio}</div></div>
   <div class="lrk lrk3">${im('check', 40)}<b>${gWk}<small>/${Math.round(gWm)}</small></b><span>evidencias esta semana</span></div><div class="lrk lrk3 tlk ${gp == null ? '' : TLc(gp)}">${im('chartup', 40)}<b>${gp == null ? '—' : gp + '%'}</b><span>cumplimiento a la fecha</span></div><div class="lrk lrk3">${im('gstar', 40)}<b>${ok}<small>/${conL}</small></b><span>al día</span></div></header>
-  <div class="lrb lcg">${body}</div></section>`;
+  <div class="lrb lgw">${body}</div></section>`;
 }
 /* ---- Llamas: enrolados acumulados protagonista ---- */
 function lpath(a, w) {

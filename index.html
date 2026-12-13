@@ -1500,6 +1500,16 @@ body.touring .tqb{display:none}
 .l3ft b{display:inline-flex;align-items:center;gap:2px;font-size:15px;font-weight:800;color:#15133A;line-height:1.2}.l3ft b small{font-size:11px;color:#7A7990}
 .l3ft b.cg{color:#15803D}.l3ft b.ca{color:#B45309}.l3ft b.cr{color:#B91C1C}
 .l3ft .stk{width:16px;height:16px}
+
+/* v94: aros de foto */
+.l3av{padding:3px;border-radius:50%;background:conic-gradient(from 210deg,#4A43AA,#8B5CF6,#EC4899,#F59E0B,#4A43AA)}
+.l3av .ava{box-shadow:none!important;border:3px solid #fff;box-sizing:border-box;display:grid}
+.l3av{padding:4px}
+.l3av.r1{padding:5px;background:conic-gradient(from 0deg,#FFE07A,#E39A00,#FFF3C4,#C98500,#FFE07A);box-shadow:0 0 14px rgba(244,179,0,.55);animation:l3glow 2.4s ease-in-out infinite}
+.l3av.r2{padding:5px;background:conic-gradient(from 0deg,#F4F6FA,#9AA3B5,#FFFFFF,#7D879B,#F4F6FA);box-shadow:0 0 12px rgba(125,135,155,.45)}
+.l3av.r3{padding:5px;background:conic-gradient(from 0deg,#F6C39B,#B8693A,#FBE0C8,#9A532A,#F6C39B);box-shadow:0 0 12px rgba(184,105,58,.45)}
+@keyframes l3glow{0%,100%{box-shadow:0 0 10px rgba(244,179,0,.45)}50%{box-shadow:0 0 20px rgba(244,179,0,.8)}}
+@media (prefers-reduced-motion:reduce){.l3av.r1{animation:none}}
 </style>
 </head>
 <body>
@@ -1947,7 +1957,7 @@ function vLR(a, w) {
     let sw = 0, sn = 0; if (wl.length) for (let s = ws0; s <= w; s++) { const on = wl.filter(o => s >= o.x.ws); if (!on.length) continue; const ok = on.every(o => (+val(p.id, o.l.id, s) || 0) >= goalW(o.x)); if (closed(s) || ok) { sn++; if (ok) sw++; } }
     const bs = Math.max(0, ...xs.map(o => streak(o.l, o.x)));
     const pc = tM ? Math.round(tD / tM * 100) : 0, ft = xs.length ? `<footer class="l3ft"><span title="Avance sobre la meta total del proceso"><b>${pc}%</b>del proceso</span><span title="Evidencias acumuladas de la meta total"><b>${tD}<small>/${tM}</small></b>evidencias</span>${pp == null ? '' : `<span title="Evidencias frente a lo esperado hasta hoy"><b class="c${TLc(pp)}">${pp}%</b>ritmo</span>`}${sn ? `<span title="Semanas con las líneas semanales cumplidas"><b>${sw}<small>/${sn}</small></b>semanas</span>` : ''}${bs ? `<span title="Racha de semanas seguidas"><b>${im('fire', 16)}${bs}</b>racha</span>` : ''}</footer>` : '';
-    return `<article class="lc3 v${lv[2]}"><div class="l3av"${/seed|lock/.test(st[0]) ? '' : ` title="${st[1]}"`}>${avatar(p)}${/seed|lock/.test(st[0]) ? '' : `<span class="l3lv">${im(st[0], 30)}</span>`}</div><div class="l3c"><div class="l3n"><b>${esc(NM[p.id])}</b></div>${lines}${miss}</div>${ft}</article>`;
+    return `<article class="lc3 v${lv[2]}"><div class="l3av${rk ? ' r' + rk : ''}"${/seed|lock/.test(st[0]) ? '' : ` title="${st[1]}"`}>${avatar(p)}${/seed|lock/.test(st[0]) ? '' : `<span class="l3lv">${im(st[0], 30)}</span>`}</div><div class="l3c"><div class="l3n"><b>${esc(NM[p.id])}</b></div>${lines}${miss}</div>${ft}</article>`;
   };
   const RK = {}; people.filter(x => x.Dd > 0).sort((x, y) => (y.pp ?? -1) - (x.pp ?? -1) || y.Dd - x.Dd).slice(0, 3).forEach((x, i) => RK[x.p.id] = i + 1);
   const body = people.slice().sort((x, y) => (y.pp ?? -1) - (x.pp ?? -1) || y.Dd - x.Dd || x.p.nombre.localeCompare(y.p.nombre)).map(card).join('');

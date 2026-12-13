@@ -1227,6 +1227,35 @@ body.touring .tqb{display:none}
 .lsq.now{outline:none!important;box-shadow:inset 0 0 0 2px #2B2859!important}
 @media screen and (max-width:860px){.lns2 .lnr{grid-template-columns:128px 250px 120px 290px 130px 96px!important;gap:12px}.lrs.lns2>.lhh,.lrs.lns2>.lrb{min-width:1124px!important}.lns2 .lnr .ln b{white-space:normal;font-size:13px}}
 .lna{font-size:12px!important}
+/* v71: líneas rojas gamificadas */
+.lns2 .lnr{grid-template-columns:230px minmax(220px,1fr) 132px 380px 190px 136px;padding:8px 0}
+.lns2 .lnr.sub{padding-top:4px}
+.lnb{margin-left:auto;flex:none}
+.lnsk{display:inline-flex;align-items:center;gap:3px;font-size:11.5px;font-weight:800;color:#C2410C;background:linear-gradient(180deg,#FFF1E6,#FFE2CC);border-radius:999px;padding:1px 8px 1px 4px}
+.lnsk.gold{color:#8A5A00;background:linear-gradient(180deg,#FFF6D6,#FFE79A)}
+.lnad{display:flex;gap:6px;margin-top:4px}
+.lnr.none .lnx{flex-direction:row}
+.lsq{height:28px}.lsq img{width:20px;height:20px;filter:drop-shadow(0 1px 1px rgba(0,0,0,.25))}
+.lsq.g{background:linear-gradient(180deg,#FFF7DB,#FFE48A);box-shadow:inset 0 0 0 1.5px #F4B300}
+.lnw{grid-template-columns:repeat(11,1fr)}
+.lrpod{display:flex;gap:10px;margin-top:8px;flex-wrap:wrap}
+.lrbp{display:inline-flex;align-items:center;gap:8px;background:linear-gradient(135deg,#2B2859,#4A43AA);color:#fff;border-radius:14px;padding:5px 14px 5px 6px}
+.lrbp .av{width:30px;height:30px;box-shadow:0 0 0 2px #F4B300}
+.lrbp span{display:flex;flex-direction:column;line-height:1.15}.lrbp b{font-size:13px}.lrbp small{font-size:11px;color:#FFD66B;font-weight:600}
+.lrbp.empty{background:linear-gradient(135deg,#FFF6D6,#FFE79A);color:#5B3A00}.lrbp.empty small{color:#8A5A00}
+.lrk3{flex-direction:row;align-items:center;gap:10px}.lrk3 img{flex:none}
+.vxs img{width:18px;height:18px}
+.vxs.z{background:#EEF0FB;color:#4A43AA}
+.lnr.off .vxs{background:#F1F2F6;color:var(--mut)}
+.lnmc textarea{min-height:110px;font-size:14px;line-height:1.4;background:#FFFBF0;border-color:#F4D58A}
+@media screen and (max-width:860px){.lns2 .lnr{grid-template-columns:150px 230px 120px 340px 160px 124px!important}.lrs.lns2>.lhh,.lrs.lns2>.lrb{min-width:1220px!important}.lrpod{flex-direction:column}}
+.lns2 .lnr{grid-template-columns:230px 380px 132px minmax(300px,1fr) 230px 140px}
+.lns2 .lnw{grid-template-columns:repeat(11,minmax(0,1fr))}
+.mc.lnmc{max-width:540px;width:calc(100vw - 32px);text-align:left}
+.lnmc h3{display:flex;align-items:center;gap:10px}
+.lnmc .lb{align-items:stretch;text-align:left}.lnmc .lb textarea,.lnmc .lb input{width:100%;box-sizing:border-box;text-align:left}
+.lnmc textarea{font-weight:500;border:1.5px solid #F4D58A;border-radius:12px;padding:12px}
+.lnmc .lrmr{justify-content:flex-start}.lnmc .lnchk{justify-content:flex-start}
 </style>
 </head>
 <body>
@@ -1648,29 +1677,40 @@ function lrRange(w) {
   return [1, n];
 }
 function vLR(a, w) {
-  const vf = V.lrv || 'grupo', ps = active();
+  const ps = active();
   const pen = '<svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M4 20h4L19 9l-4-4L4 16z"/></svg>';
-  const rowsP = ps.map(p => { const all = linesOf(p.id, true).filter(l => vf === 'ambas' || l.tipo === vf), m = M(p, a, w); return {p, m, ls: all}; })
-    .sort((x, y) => { const k = q => !q.m.has ? -2 : q.m.rpct ?? (q.m.d ? 100 + q.m.d : 50); return k(y) - k(x) || x.p.nombre.localeCompare(y.p.nombre); });
-  let gWk = 0, gWm = 0, gD = 0, gE = 0, ok = 0, conL = 0;
+  const wn = weekNow(), closed = s => s < wn;
+  const goalW = x => x.r >= 1 ? Math.round(x.r) : 0;
+  const streak = (l, x) => { const g = goalW(x); if (!g) return 0; let n = 0; for (let s = w; s >= x.ws; s--) { const c = +val(l.p, l.id, s) || 0; if (c >= g) n++; else if (s === w && !closed(s)) continue; else break; } return n; };
+  const stOf = (l, x) => !l.activa ? 'off' : w < x.ws ? 'z' : x.exp ? TLc(x.rpct ?? 0) : x.d ? 'g' : 'z';
+  const rowsP = ps.map(p => { const ls = linesOf(p.id, true).sort((x, y) => (x.tipo === 'staff') - (y.tipo === 'staff')), m = M(p, a, w); return {p, m, ls}; })
+    .sort((x, y) => { const k = q => !q.ls.length ? -3 : !q.m.has ? -2 : q.m.rpct ?? (q.m.d ? 100 + q.m.d : 50); return k(y) - k(x) || x.p.nombre.localeCompare(y.p.nombre); });
+  let gWk = 0, gWm = 0, gD = 0, gE = 0, ok = 0, conL = 0, best = [];
   ps.forEach(p => { const m = M(p, a, w); if (!m.has) return; conL++; gWk += m.wk; gWm += m.wmeta; gD += m.d; gE += m.exp; if (m.pass) ok++; });
-  const fR = r => r >= 1 ? String(Math.round(r)) : r > 0 ? '1 c/' + Math.round(1 / r) + ' sem' : '0';
-  const strip = (l, x) => { let o = ''; for (let s = x.ws; s <= N(); s++) { const n = +val(l.p, l.id, s) || 0, fut = s > w, goal = x.r >= 1 ? Math.round(x.r) : 0, okc = goal ? n >= goal : n > 0, tl = fut ? 'fut' : n === 0 ? (goal ? 'r' : 'z') : okc ? 'g' : 'a'; o += `<i class="lsq ${tl}${s === w ? ' now' : ''}" title="Semana ${s}: ${n}">${fut ? '' : n}</i>`; } return o; };
+  (D.lineas || []).filter(l => l.activa && ps.some(p => p.id === l.p)).forEach(l => { const x = lnM(l, w), s = streak(l, x); if (s > 0 || x.d > 0) best.push({l, s, d: x.d}); });
+  best.sort((x, y) => y.s - x.s || y.d - x.d); best = best.slice(0, 3);
+  const strip = (l, x) => { let o = ''; const g = goalW(x); for (let s = x.ws; s <= N(); s++) { const n = +val(l.p, l.id, s) || 0, fut = s > w, met = g ? n >= g : n > 0, tl = fut ? 'fut' : met ? 'g' : n ? 'a' : (closed(s) && (g || x.exp)) ? 'r' : 'z'; o += `<i class="lsq ${tl}${s === w ? ' now' : ''}" title="Semana ${s}: ${n}${g ? ' de ' + g : ''}">${fut ? '' : met ? im('gstar', 18) : n || ''}</i>`; } return o; };
+  const PILL = {g: ['gstar', 'Al día'], a: ['hourglass', 'Atento'], r: ['stop', 'En riesgo'], z: ['hourglass', 'En plazo'], off: ['lock', 'No cuenta aún']};
   const body = rowsP.map(({p, m, ls}) => {
-    const who = `<span class="ln">${avatar(p)}<b>${esc(NM[p.id])}</b></span>`;
-    if (!ls.length) return `<div class="lnr none">${who}<span class="lnx"><em>${vf === 'staff' ? 'Sin línea del staff' : 'Sin línea roja del grupo todavía'}</em><button class="lna" data-lne="new|${esc(p.id)}|${vf === 'staff' ? 'staff' : 'grupo'}">+ Agregar línea</button></span></div>`;
-    return ls.map((l, k) => { const x = lnM(l, w), on = l.activa, tl = !on || (x.rpct == null && !x.d) || w < x.ws ? 'z' : TLc(x.rpct ?? 100), lim = x.r >= 1 ? Math.round(x.r) : null;
-      return `<div class="lnr${k ? ' sub' : ''}${on ? '' : ' off'}">${k ? '<span class="ln"></span>' : who}
-      <span class="lnx"><span class="lnh"><b class="lnk ${l.tipo}">${l.tipo === 'staff' ? 'Staff' : 'Grupo'}</b><span class="lnf">${esc(lnFreq(l))}</span>${on ? '' : '<span class="lnoff">No cuenta aún</span>'}<button class="lne" data-lne="${esc(l.id)}" title="Editar línea" aria-label="Editar línea de ${esc(NM[p.id])}">${pen}</button></span><span class="lnd" title="${esc(l.desc)}">${esc(l.desc)}</span></span>
-      <span class="lnc">${w < x.ws ? `<em class="mut">Inicia semana ${x.ws}</em>` : `<button class="lcb" data-lc="${esc(l.id)}|-1" aria-label="Restar">−</button><b>${x.wk}<small>${lim ? '/' + lim : ''}</small></b><button class="lcb" data-lc="${esc(l.id)}|1" aria-label="Sumar">+</button>`}</span>
+    const lvl = !m.has ? '' : m.pass && m.d ? im('medal', 26, 0, 'lnb') : m.d ? im('rocket', 26, 0, 'lnb') : im('seed', 26, 0, 'lnb');
+    const hasS = ls.some(l => l.tipo === 'staff'), hasG = ls.some(l => l.tipo === 'grupo');
+    const add = (!hasG ? `<button class="lna" data-lne="new|${esc(p.id)}|grupo">+ Línea del grupo</button>` : '') + (!hasS ? `<button class="lna" data-lne="new|${esc(p.id)}|staff">+ Línea del staff</button>` : '');
+    const who = `<span class="ln">${avatar(p)}<b>${esc(NM[p.id])}</b>${lvl}</span>`;
+    if (!ls.length) return `<div class="lnr none">${who}<span class="lnx"><em>Sin líneas rojas todavía</em>${add}</span></div>`;
+    return ls.map((l, k) => { const x = lnM(l, w), st = stOf(l, x), lim = goalW(x), sk = streak(l, x), done = x.d >= x.meta;
+      return `<div class="lnr${k ? ' sub' : ''}${l.activa ? '' : ' off'}">${k ? '<span class="ln"></span>' : who}
+      <span class="lnx"><span class="lnh"><b class="lnk ${l.tipo}">${l.tipo === 'staff' ? 'Staff' : 'Grupo'}</b><span class="lnf">${esc(lnFreq(l))}</span><button class="lne" data-lne="${esc(l.id)}" title="Ver y editar la línea" aria-label="Ver y editar la línea de ${esc(NM[p.id])}">${pen}</button>${sk >= 2 ? `<span class="lnsk">${im('fire', 18)}${sk} sem</span>` : ''}${done ? `<span class="lnsk gold">${im('trophy', 18)}Meta</span>` : ''}</span>${k === ls.length - 1 && add ? `<span class="lnad">${add}</span>` : ''}</span>
+      <span class="lnc">${w < x.ws ? `<em class="mut">Inicia sem. ${x.ws}</em>` : `<button class="lcb" data-lc="${esc(l.id)}|-1" aria-label="Restar evidencia">−</button><b>${x.wk}<small>${lim ? '/' + lim : ''}</small></b><button class="lcb" data-lc="${esc(l.id)}|1" aria-label="Sumar evidencia">+</button>`}</span>
       <span class="lnw">${strip(l, x)}</span>
-      <span class="lpc ${tl}"><span class="dlb r tlb"><i style="width:${Math.min(100, x.rpct ?? (x.d ? 100 : 0))}%"></i></span><b>${x.d}${x.exp ? `<small>/${Math.round(x.exp)}</small>` : ''}</b><em class="tlp">${x.rpct == null ? '' : x.rpct + '%'}</em></span>
-      <span class="vxs ${on ? tl : 'z'}">${!on ? '—' : tl === 'z' ? 'En plazo' : tl === 'g' ? im('gstar', 18) + 'Al día' : tl === 'a' ? 'Atento' : 'En riesgo'}</span></div>`; }).join('');
+      <span class="lpc ${st === 'off' ? 'z' : st}"><span class="dlb r tlb"><i style="width:${Math.min(100, x.pct)}%"></i></span><b>${x.d}<small>/${x.meta}</small></b><em class="tlp">${x.pct}%</em></span>
+      <span class="vxs ${st === 'off' ? 'z' : st}">${im(PILL[st][0], 18)}${PILL[st][1]}</span></div>`; }).join('');
   }).join('');
-  const F = [['grupo', 'Líneas del grupo'], ['staff', 'Líneas del staff'], ['ambas', 'Ambas']];
-  const gp = gE ? Math.round(gD / gE * 100) : 0;
-  return `<section class="lrs lns2"><header class="lrh">${im('trophy', 60)}<div class="lrt"><h3>Líneas rojas · semana ${w}</h3><div class="vxr-ctl"><div class="seg" role="group" aria-label="Qué líneas ver">${F.map(([k, t]) => `<button class="${vf === k ? 'on' : ''}" data-lrv="${k}" aria-pressed="${vf === k}">${t}</button>`).join('')}</div><span class="mut">Usa − / + para registrar las evidencias que llegan al grupo de WhatsApp · el lápiz edita la línea</span></div></div><div class="lrk"><b>${gWk}<small>/${fR(gWm)}</small></b><span>evidencias esta semana</span></div><div class="lrk tlk ${gE ? TLc(gp) : ''}"><b>${gE ? gp + '%' : '—'}</b><span>cumplimiento a la fecha</span></div><div class="lrk"><b>${ok}<small>/${conL}</small></b><span>al día</span></div></header>
-  <div class="lnr lhh"><span class="ln">Participante</span><span class="lnx">Línea roja</span><span class="lnc">Esta semana</span><span class="lnw">Semanas desde el inicio</span><span class="lpc">A la fecha</span><span class="vxs">Ritmo</span></div><div class="lrb">${body}</div></section>`;
+  const gp = gE ? Math.round(gD / gE * 100) : null;
+  const med = ['m1', 'm2', 'm3'];
+  const podio = best.length ? best.map((b, i) => { const p = D.parts.find(q => q.id === b.l.p); return `<span class="lrbp">${im(med[i], 30)}${p ? avatar(p) : ''}<span><b>${esc(NM[b.l.p] || '')}</b><small>${b.s >= 1 ? (b.s === 1 ? '1 semana cumplida' : b.s + ' semanas seguidas') : b.d + (b.d === 1 ? ' evidencia' : ' evidencias')}</small></span></span>`; }).join('') : `<span class="lrbp empty">${im('spark', 26)}<span><b>¡Arranca la carrera!</b><small>Las mejores rachas aparecen aquí</small></span></span>`;
+  return `<section class="lrs lns2"><header class="lrh">${im('trophy', 64)}<div class="lrt"><h3>Líneas rojas · semana ${w}</h3><span class="mut">Suma con <b>+</b> cada evidencia que llega al WhatsApp · el lápiz muestra y edita la línea</span><div class="lrpod">${podio}</div></div>
+  <div class="lrk lrk3">${im('check', 40)}<b>${gWk}<small>/${Math.round(gWm)}</small></b><span>evidencias esta semana</span></div><div class="lrk lrk3 tlk ${gp == null ? '' : TLc(gp)}">${im('chartup', 40)}<b>${gp == null ? '—' : gp + '%'}</b><span>cumplimiento a la fecha</span></div><div class="lrk lrk3">${im('gstar', 40)}<b>${ok}<small>/${conL}</small></b><span>al día</span></div></header>
+  <div class="lnr lhh"><span class="ln">Participante</span><span class="lnx">Línea roja</span><span class="lnc">Esta semana</span><span class="lnw">Semanas</span><span class="lpc">Avance total</span><span class="vxs">Ritmo</span></div><div class="lrb">${body}</div></section>`;
 }
 /* ---- Llamas: enrolados acumulados protagonista ---- */
 function lpath(a, w) {
@@ -2001,7 +2041,7 @@ function lineBox(key) {
   if (!l) { const [, pid, tipo] = String(key).split('|'); const z = n => String(n).padStart(2, '0'), d = new Date(); l = {id: '', p: pid, tipo: tipo || 'grupo', desc: '', inicio: `${d.getFullYear()}-${z(d.getMonth() + 1)}-${z(d.getDate())}`, veces: 1, periodo: 'semana', activa: (tipo || 'grupo') === 'grupo'}; }
   const p = D.parts.find(x => x.id === l.p); if (!p) return;
   const m = document.createElement('div'); m.className = 'modal';
-  m.innerHTML = `<div class="mc lnmc" role="dialog" aria-modal="true" aria-labelledby="lnt"><h3 id="lnt">${l.id ? 'Editar' : 'Nueva'} línea roja · ${esc(NM[p.id] || p.nombre)}</h3>
+  m.innerHTML = `<div class="mc lnmc" role="dialog" aria-modal="true" aria-labelledby="lnt"><h3 id="lnt">${im('trophy', 36)}${l.id ? 'Línea roja' : 'Nueva línea roja'} · ${esc(NM[p.id] || p.nombre)}</h3>
   <div class="seg lnty" role="group" aria-label="Tipo de línea">${[['grupo', 'Del grupo'], ['staff', 'Del staff']].map(([k, t]) => `<button type="button" data-t="${k}" class="${l.tipo === k ? 'on' : ''}" aria-pressed="${l.tipo === k}">${t}</button>`).join('')}</div>
   <label class="lb">Compromiso<textarea class="in" id="lnd" rows="3" placeholder="¿Qué se compromete a hacer?">${esc(l.desc)}</textarea></label>
   <div class="lrmr"><input class="in n" type="number" min="0" id="lnv" value="${l.veces}" aria-label="Número de veces"><span>veces</span><select class="in" id="lnp" aria-label="Frecuencia">${Object.keys(LPN).map(k => `<option value="${k}"${k === l.periodo ? ' selected' : ''}>${LPN[k]}</option>`).join('')}</select></div>

@@ -1569,6 +1569,12 @@ b.lpnm{text-align:left;font-size:14px;font-weight:700;color:#15133A;white-space:
 .lpp.p1 .lppb{height:78px}.lpp.p2 .lppb{height:62px}.lpp.p3 .lppb{height:52px}
 @media screen and (max-width:860px){.lph,.lpl{grid-template-columns:20px 38px minmax(0,1fr) 0 40px 50px 44px 30px!important;gap:4px}.lpb{display:block!important;visibility:hidden}.lph span:nth-child(4){grid-column:4/6}}
 @media screen and (max-width:860px){.lph,.lpl{grid-template-columns:18px 36px minmax(0,1fr) 0 38px 50px 0 28px!important;gap:3px}.lpl>:nth-child(7),.lph>:nth-child(6){visibility:hidden;overflow:hidden}.lpl{padding:2px 4px}.lph{padding:0 4px 6px}}
+
+/* v97: nombre de actividades intermedias */
+.tmil{position:absolute;top:66px;transform:translateX(-50%);max-width:96px;text-align:center;font-size:10.5px;font-weight:700;line-height:1.15;color:#4B4A63;pointer-events:none;background:rgba(255,255,255,.85);border-radius:5px;padding:1px 4px;z-index:1}
+.tmil.done{color:#15133A}
+.tmil.tmL{transform:translateX(calc(-100% + 10px));text-align:right}.tmil.tmR{transform:translateX(-10px);text-align:left}
+.tmil{max-width:150px;width:max-content}
 </style>
 </head>
 <body>
@@ -2164,7 +2170,7 @@ function tline(w) {
   const nodes = P.map((h, i) => { const done = !bl && hDone(h), now = !bl && i === cur, st = done ? 'done' : now ? 'now' : 'fut';
     return `<button class="tmn ${st}" style="left:${xs(i)}%" data-hi="${esc(h.id)}" aria-label="${esc(h.nombre)}${done ? ', completado' : now ? ', en curso' : ''}"><span class="tmc">${im(h.icono || 'star', 40, st === 'fut')}${done ? `<i class="tmk">${im('check', 18)}</i>` : ''}${now ? '<i class="tmf">Aquí vamos</i>' : ''}</span><b>${esc(h.nombre)}</b><small>${bl ? '____' : h.fecha ? hFecha(h.fecha) : 'Por definir'}</small></button>`; }).join('');
   const xOf = h => span && dD(h.fecha) ? fx(dD(h.fecha)) : xOf0(h.orden);
-  const mids = hs.filter(h => h.tipo === 'intermedia').map(h => `<button class="tmi${!bl && hDone(h) ? ' done' : ''}" style="left:${xOf(h)}%" data-hi="${esc(h.id)}" title="${esc(h.nombre)}${h.fecha ? ' · ' + hFecha(h.fecha) : ''}" aria-label="${esc(h.nombre)}">${im(h.icono || 'flag', 20)}</button>`).join('');
+  const mids = hs.filter(h => h.tipo === 'intermedia').map(h => `<button class="tmi${!bl && hDone(h) ? ' done' : ''}" style="left:${xOf(h)}%" data-hi="${esc(h.id)}" title="${esc(h.nombre)}${h.fecha ? ' · ' + hFecha(h.fecha) : ''}" aria-label="${esc(h.nombre)}">${im(h.icono || 'flag', 20)}</button><span class="tmil${!bl && hDone(h) ? ' done' : ''} ${(() => { const x = xOf(h), ns = hs.filter(k => k.tipo !== 'intermedia').map(xOf).sort((a, b) => Math.abs(a - x) - Math.abs(b - x)); return ns.length && ns[0] > x ? 'tmL' : 'tmR'; })()}" style="left:${xOf(h)}%" aria-hidden="true">${esc(h.nombre)}</span>`).join('');
   const nd = bl ? 0 : P.filter(hDone).length;
   return `<div class="tml"><div class="tmh">${im('flag', 34)}<div><b>Ruta del programa</b><small>${bl ? '___ de ' + n : nd + ' de ' + n + ' hitos'}</small></div>${bl ? '' : '<button class="tma" data-hi="new" aria-label="Agregar hito">+</button>'}</div><div class="tmr"><div class="tmin"><div class="tmt"><i style="width:${fill}%"></i></div>${mids}${nodes}${mk}</div></div></div>`;
 }

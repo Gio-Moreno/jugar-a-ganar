@@ -1361,6 +1361,10 @@ body.touring .tqb{display:none}
 .tmyh em{font-size:13px}.tmyh b{font-size:13px}
 .tmyl{top:20px;height:30px}
 .tmy .tmyh .stk{margin:-6px 0 -6px -2px}
+.tmy .tmyh .stk{transform:none;animation:tmyr2 .5s ease-in-out infinite alternate}
+@keyframes tmyr2{from{transform:translate(-1px,1px)}to{transform:translate(1px,-1px)}}
+@media (prefers-reduced-motion:reduce){.tmy .tmyh .stk{animation:none}}
+@media print{.tmy .tmyh .stk{animation:none}}
 </style>
 </head>
 <body>

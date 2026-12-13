@@ -1474,6 +1474,23 @@ body.touring .tqb{display:none}
 .l3add{all:unset;box-sizing:border-box;cursor:pointer;flex:1;height:36px;border-radius:10px;border:1.5px dashed #C9CCE0;margin:0 32px;display:grid;place-items:center;font-size:12px;font-weight:600;color:var(--mut);white-space:nowrap}.l3add:hover{color:#4A43AA;border-color:#4A43AA}
 .lrhint{display:inline-flex;align-items:center;gap:4px}
 @media screen and (max-width:860px){.lns2>.lcg2{grid-auto-rows:auto}}
+
+/* v91: tarjeta LR gamificada */
+.lc3{position:relative;border:0;background:linear-gradient(160deg,#fff 50%,#F3F2FB);box-shadow:0 1px 2px rgba(30,28,61,.06),0 6px 18px rgba(30,28,61,.07);padding:12px 12px 12px 14px;gap:12px;transition:transform .15s,box-shadow .15s}
+.lc3:hover{transform:translateY(-2px);box-shadow:0 2px 4px rgba(30,28,61,.07),0 12px 26px rgba(30,28,61,.11)}
+.lc3.vg{background:linear-gradient(160deg,#fff 45%,#FFF4D6)}.lc3.va{background:linear-gradient(160deg,#fff 50%,#FFF3E6)}.lc3.vr{background:linear-gradient(160deg,#fff 50%,#FFEFEF)}
+.l3av{position:relative;flex:none}
+.l3lv{position:absolute;right:-6px;bottom:-4px;width:32px;height:32px;border-radius:50%;background:#fff;display:grid;place-items:center;box-shadow:0 2px 6px rgba(30,28,61,.18)}
+.l3lv .stk{width:24px;height:24px}
+.l3n{padding-left:2px}
+.l3s{display:inline-flex;align-items:center;gap:2px;background:#fff;border-radius:999px;padding:2px;box-shadow:0 1px 3px rgba(30,28,61,.12);flex:none}
+.l3s .l3b{width:26px;height:26px;font-size:17px}
+.l3s .l3b.mn{border:0;background:transparent;color:#6B6A85}.l3s .l3b.mn:hover:not(:disabled){background:#F1F2F6;color:#15133A}
+.l3s .l3b.mn:disabled{opacity:.25}
+.l3s.sm{vertical-align:middle;margin-right:4px}.l3s.sm .l3b{width:17px;height:17px;font-size:12px;cursor:default}
+.l3bar{background:rgba(30,28,61,.06)}.l3bar:hover{background:rgba(30,28,61,.1)}
+.l3add{margin:0 66px 0 0}
+.lns2>.lcg2{padding:10px 6px 12px;margin:0 -6px}
 </style>
 </head>
 <body>
@@ -1911,16 +1928,18 @@ function vLR(a, w) {
   const perOf = (l, x) => { const k = PW[l.periodo] || 1, g = k === 1 ? Math.max(1, Math.round(x.r)) : Math.max(1, +l.veces || 1); let n = 0; const s0 = k === 1 ? w : Math.max(x.ws, w - ((w - x.ws) % k)); for (let s = s0; s <= w && s < s0 + k; s++) n += +val(l.p, l.id, s) || 0; return {n, g, lab: k === 1 ? 'esta semana' : k === 2 ? 'esta quincena' : 'este mes'}; };
   const people = rowsP.map(({p, m, ls}) => { let E = 0, Dd = 0; ls.filter(l => l.activa).forEach(l => { const x = lnM(l, w), q = pace(l, x); E += q.e; Dd += q.d; }); const pp = E >= .5 ? Math.round(Dd / E * 100) : null; const grp = !ls.length ? 'b' : pp == null ? (Dd > 0 ? 'a' : 'p') : pp >= 80 ? 'a' : pp >= 40 ? 'p' : 'b'; return {p, m, ls, pp, Dd, grp}; });
   const SF = {dia: 'día', semana: 'sem', quincena: '15 días', mes: 'mes'};
-  const card = ({p, ls, pp}) => {
+  const card = ({p, ls, pp, Dd}) => {
     const lines = ls.map(l => { const x = lnM(l, w), per = perOf(l, x), full = per.n >= per.g, sk = streak(l, x), tg = l.tipo === 'staff' ? 'Staff' : 'Grupo', fq = `${+l.veces || 1}/${SF[l.periodo] || 'sem'}`, wait = w < x.ws;
-      return `<div class="l3r${l.activa ? '' : ' off'}"><button class="l3b mn" data-lc="${esc(l.id)}|-1" ${per.n && !wait ? '' : 'disabled'} title="Restar una evidencia" aria-label="Restar una evidencia de ${esc(NM[p.id])}">−</button><button class="l3bar${full ? ' full' : ''}" data-lne="${esc(l.id)}" title="${esc(lnFreq(l))} · ${per.lab}. Toca para ver o editar la línea"><i style="width:${wait ? 0 : Math.min(100, per.n / per.g * 100)}%"></i><span class="l3t ${l.tipo}">${tg}</span><span class="l3f">${fq}</span>${sk >= 2 ? `<span class="l3k">${im('fire', 14)}${sk}</span>` : ''}<b>${wait ? `<em>Inicia S${x.ws}</em>` : `${per.n}<small>/${per.g}</small>`}</b>${full ? im('gstar', 18) : ''}</button><button class="l3b pl" data-lc="${esc(l.id)}|1" ${wait ? 'disabled' : ''} title="Sumar una evidencia" aria-label="Sumar una evidencia de ${esc(NM[p.id])}">+</button></div>`; }).join('');
+      return `<div class="l3r${l.activa ? '' : ' off'}"><button class="l3bar${full ? ' full' : ''}" data-lne="${esc(l.id)}" title="${esc(lnFreq(l))} · ${per.lab}. Toca para ver o editar la línea"><i style="width:${wait ? 0 : Math.min(100, per.n / per.g * 100)}%"></i><span class="l3t ${l.tipo}">${tg}</span><span class="l3f">${fq}</span>${sk >= 2 ? `<span class="l3k">${im('fire', 14)}${sk}</span>` : ''}<b>${wait ? `<em>Inicia S${x.ws}</em>` : `${per.n}<small>/${per.g}</small>`}</b>${full ? im('gstar', 18) : ''}</button><span class="l3s"><button class="l3b mn" data-lc="${esc(l.id)}|-1" ${per.n && !wait ? '' : 'disabled'} title="Restar una evidencia" aria-label="Restar una evidencia de ${esc(NM[p.id])}">−</button><button class="l3b pl" data-lc="${esc(l.id)}|1" ${wait ? 'disabled' : ''} title="Sumar una evidencia" aria-label="Sumar una evidencia de ${esc(NM[p.id])}">+</button></span></div>`; }).join('');
     const mt = ls.length < 2 ? (ls.some(l => l.tipo === 'grupo') ? 'staff' : 'grupo') : '';
     const miss = mt ? `<div class="l3r"><button class="l3add" data-lne="new|${esc(p.id)}|${mt}">+ Agregar línea ${mt}</button></div>` : '';
-    return `<article class="lc3"><div class="l3av">${avatar(p)}</div><div class="l3c"><div class="l3n"><b>${esc(NM[p.id])}</b>${pp != null ? `<span class="lcpp ${TLc(pp)}">${pp}%</span>` : ''}</div>${lines}${miss}</div></article>`;
+    const rk = RK[p.id], lv = pp == null ? (ls.length ? (Dd > 0 ? ['spark', 'En camino', 'a'] : ['seed', 'Arrancando', 'z']) : ['lock', 'Sin líneas', 'z']) : pp >= 100 ? ['trophy', 'Imparable', 'g'] : pp >= 80 ? ['rocket', 'En racha', 'g'] : pp >= 40 ? ['spark', 'En camino', 'a'] : ['seed', 'Arrancando', 'r'], st = rk ? ['m' + rk, 'Top ' + rk + ' del grupo'] : lv;
+    return `<article class="lc3 v${lv[2]}"><div class="l3av" title="${st[1]}">${avatar(p)}<span class="l3lv">${im(st[0], 30)}</span></div><div class="l3c"><div class="l3n"><b>${esc(NM[p.id])}</b>${pp != null ? `<span class="lcpp ${TLc(pp)}">${pp}%</span>` : ''}</div>${lines}${miss}</div></article>`;
   };
+  const RK = {}; people.filter(x => x.Dd > 0).sort((x, y) => (y.pp ?? -1) - (x.pp ?? -1) || y.Dd - x.Dd).slice(0, 3).forEach((x, i) => RK[x.p.id] = i + 1);
   const body = people.slice().sort((x, y) => (y.pp ?? -1) - (x.pp ?? -1) || y.Dd - x.Dd || x.p.nombre.localeCompare(y.p.nombre)).map(card).join('');
   const gp = gE ? Math.round(gD / gE * 100) : null;
-  return `<section class="lrs lns2"><header class="lrh2">${im('trophy', 30)}<h3>Líneas rojas</h3><span class="lrq">${im('check', 20)}<b>${gWk}</b> evidencias esta semana</span>${gp == null ? '' : `<span class="lrq">${im('chartup', 20)}<b>${gp}%</b> ritmo del grupo</span>`}<span class="lrq">${im('gstar', 20)}<b>${ok}/${conL}</b> al día</span><span class="lrhint"><b class="l3b pl sm">+</b> suma · <b class="l3b mn sm">−</b> resta · toca la barra para ver la línea</span></header>
+  return `<section class="lrs lns2"><header class="lrh2">${im('trophy', 30)}<h3>Líneas rojas</h3><span class="lrq">${im('check', 20)}<b>${gWk}</b> evidencias esta semana</span>${gp == null ? '' : `<span class="lrq">${im('chartup', 20)}<b>${gp}%</b> ritmo del grupo</span>`}<span class="lrq">${im('gstar', 20)}<b>${ok}/${conL}</b> al día</span><span class="lrhint"><span class="l3s sm"><b class="l3b mn">−</b><b class="l3b pl">+</b></span> resta o suma evidencias · toca la barra para ver la línea</span></header>
   <div class="lrb lcg2">${body}</div></section>`;
 }
 /* ---- Llamas: enrolados acumulados protagonista ---- */

@@ -1365,6 +1365,43 @@ body.touring .tqb{display:none}
 @keyframes tmyr2{from{transform:translate(-1px,1px)}to{transform:translate(1px,-1px)}}
 @media (prefers-reduced-motion:reduce){.tmy .tmyh .stk{animation:none}}
 @media print{.tmy .tmyh .stk{animation:none}}
+/* v86: líneas rojas en tarjetas por persona */
+.lcg{display:grid;grid-template-columns:repeat(auto-fill,minmax(330px,1fr));gap:14px;align-content:start;padding:6px 2px 4px}
+.lcard{position:relative;background:#fff;border:1px solid var(--line);border-radius:18px;padding:12px 14px 12px;display:flex;flex-direction:column;gap:8px;box-shadow:0 2px 8px rgba(30,28,61,.06);overflow:hidden}
+.lcard::before{content:"";position:absolute;left:0;top:0;right:0;height:5px;background:#D5DBE6}
+.lcard.sg::before{background:linear-gradient(90deg,#16A34A,#4ADE80)}.lcard.sa::before{background:linear-gradient(90deg,#D97706,#FCD34D)}.lcard.sr::before{background:linear-gradient(90deg,#DC2626,#F87171)}.lcard.sz::before{background:linear-gradient(90deg,#4A43AA,#8B85E8)}
+.lcard.sr{background:linear-gradient(180deg,#FFF5F5,#fff 40%)}.lcard.sg{background:linear-gradient(180deg,#F3FDF6,#fff 40%)}
+.lcp{display:flex;align-items:center;gap:10px}
+.lcp .av{width:44px;height:44px;flex:none}
+.lcn{display:flex;flex-direction:column;min-width:0;flex:1;line-height:1.15}.lcn b{font-size:16px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.lcn small{font-size:11.5px;color:var(--mut);font-weight:600}
+.lcp .vxs{flex:none}
+.lcl{border:1px solid #EEF0F5;border-radius:12px;padding:7px 9px;display:flex;flex-direction:column;gap:5px;background:#FBFBFD}
+.lcl.grupo{border-left:4px solid #EF4444}.lcl.staff{border-left:4px solid #4A43AA}
+.lcl.off{opacity:.55}
+.lch{display:flex;align-items:center;gap:6px;font-size:12px}.lch .lne{margin-left:auto}
+.lcm{display:flex;align-items:center;gap:8px}
+.lcm .lnc{flex:none;gap:4px}.lcm .lnc b{font-size:18px;min-width:34px}.lcm .lcb{width:28px;height:28px;font-size:17px}
+.lcm .lnw{flex:1;display:grid;grid-template-columns:repeat(11,minmax(0,1fr));gap:2px}
+.lcm .lsq{height:22px;border-radius:5px;font-size:10px}.lcm .lsq img{width:15px!important;height:15px!important}
+.lcl .lpc{display:grid;grid-template-columns:1fr auto auto;gap:8px;align-items:center}.lcl .lpc b{font-size:13px}
+.lce{font-size:13px;color:var(--mut);padding:8px 0}
+.lcard .lnad{margin-top:auto}
+.lns2>.lcg{flex:1;min-height:0;overflow-y:auto}
+@media screen and (max-width:860px){.lrs.lns2>.lrb.lcg{min-width:0!important;overflow:visible!important}.lcg{grid-template-columns:1fr}}
+.lcg{grid-template-columns:repeat(auto-fill,minmax(285px,1fr));grid-auto-rows:max-content;gap:10px}
+.lcard{min-height:max-content;padding:10px 11px;gap:6px;border-radius:16px}
+.lcp .av{width:38px;height:38px}.lcn b{font-size:15px}
+.lcp .stk{width:28px;height:28px}
+.lcl{padding:5px 7px;gap:4px}
+.lch .lnf{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+.lch .lne{margin-left:0}
+.lcpc{margin-left:auto;font-size:11.5px;font-weight:800;border-radius:999px;padding:1px 7px;background:#F1F2F6;color:var(--mut)}
+.lcpc.g{background:#DCFCE7;color:#15803D}.lcpc.a{background:#FEF3C7;color:#B45309}.lcpc.r{background:#FEE2E2;color:#B91C1C}.lcpc.z{background:#EEF0FB;color:#4A43AA}
+.lcm .lsq{height:20px}
+.lcp .vxs{font-size:11px;padding:2px 7px}.lcp .vxs img{width:15px;height:15px}
+.lcm .lsq{height:16px;border-radius:4px}
+.lcm .lsq.now{box-shadow:none!important}.lcm .lsq.now.z,.lcm .lsq.now.r{background:#DCD9F7;outline:1.5px solid #4A43AA;outline-offset:-1.5px}
+.lcm .lsq.fut{border-width:1px}
 </style>
 </head>
 <body>
@@ -1796,26 +1833,26 @@ function vLR(a, w) {
   best.sort((x, y) => y.s - x.s || y.d - x.d); best = best.slice(0, 3);
   const strip = (l, x) => { let o = ''; const g = goalW(x); for (let s = x.ws; s <= N(); s++) { const n = +val(l.p, l.id, s) || 0, fut = s > w, met = g ? n >= g : n > 0, tl = fut ? 'fut' : met ? 'g' : n ? 'a' : (closed(s) && (g || x.exp)) ? 'r' : 'z'; o += `<i class="lsq ${tl}${s === w ? ' now' : ''}" title="Semana ${s}: ${n}${g ? ' de ' + g : ''}">${fut ? '' : met ? im('gstar', 18) : n || ''}</i>`; } return o; };
   const PILL = {g: ['gstar', 'Al día'], a: ['hourglass', 'Atento'], r: ['stop', 'En riesgo'], z: ['hourglass', 'En plazo'], off: ['lock', 'No cuenta aún']};
-  const body = rowsP.map(({p, m, ls}) => {
-    const lvl = !m.has ? '' : m.pass && m.d ? im('medal', 26, 0, 'lnb') : m.d ? im('rocket', 26, 0, 'lnb') : im('seed', 26, 0, 'lnb');
+  const ORD = {r: 0, a: 1, z: 2, g: 3, n: 4};
+  const cards = rowsP.map(({p, m, ls}) => { const act = ls.filter(l => l.activa), sts = act.map(l => stOf(l, lnM(l, w))), pst = !ls.length ? 'n' : sts.includes('r') ? 'r' : sts.includes('a') ? 'a' : sts.length && sts.every(s => s === 'g') ? 'g' : 'z'; return {p, m, ls, pst}; })
+    .sort((x, y) => ORD[x.pst] - ORD[y.pst] || (x.m.rpct ?? 999) - (y.m.rpct ?? 999) || x.p.nombre.localeCompare(y.p.nombre));
+  const PST = {r: ['stop', 'En riesgo'], a: ['hourglass', 'Atento'], z: ['hourglass', 'En plazo'], g: ['gstar', 'Al día'], n: ['seed', 'Sin líneas']};
+  const body = cards.map(({p, m, ls, pst}) => {
+    const lvl = !m.has ? im('seed', 34) : m.pass && m.d ? im('medal', 34) : m.d ? im('rocket', 34) : im('seed', 34);
     const hasS = ls.some(l => l.tipo === 'staff'), hasG = ls.some(l => l.tipo === 'grupo');
     const add = (!hasG ? `<button class="lna" data-lne="new|${esc(p.id)}|grupo">+ Línea del grupo</button>` : '') + (!hasS ? `<button class="lna" data-lne="new|${esc(p.id)}|staff">+ Línea del staff</button>` : '');
-    const who = `<span class="ln">${avatar(p)}<b>${esc(NM[p.id])}</b>${lvl}</span>`;
-    if (!ls.length) return `<div class="lnr none">${who}<span class="lnx"><em>Sin líneas rojas todavía</em>${add}</span></div>`;
-    return ls.map((l, k) => { const x = lnM(l, w), st = stOf(l, x), lim = goalW(x), sk = streak(l, x), done = x.d >= x.meta;
-      return `<div class="lnr${k ? ' sub' : ''}${l.activa ? '' : ' off'}">${k ? '<span class="ln"></span>' : who}
-      <span class="lnx"><span class="lnh"><b class="lnk ${l.tipo}">${l.tipo === 'staff' ? 'Staff' : 'Grupo'}</b><span class="lnf">${esc(lnFreq(l))}</span><button class="lne" data-lne="${esc(l.id)}" title="Ver y editar la línea" aria-label="Ver y editar la línea de ${esc(NM[p.id])}">${pen}</button>${sk >= 2 ? `<span class="lnsk">${im('fire', 18)}${sk} sem</span>` : ''}${done ? `<span class="lnsk gold">${im('trophy', 18)}Meta</span>` : ''}</span>${k === ls.length - 1 && add ? `<span class="lnad">${add}</span>` : ''}</span>
-      <span class="lnc">${w < x.ws ? `<em class="mut">Inicia sem. ${x.ws}</em>` : `<button class="lcb" data-lc="${esc(l.id)}|-1" aria-label="Restar evidencia">−</button><b>${x.wk}<small>${lim ? '/' + lim : ''}</small></b><button class="lcb" data-lc="${esc(l.id)}|1" aria-label="Sumar evidencia">+</button>`}</span>
-      <span class="lnw">${strip(l, x)}</span>
-      <span class="lpc ${st === 'off' ? 'z' : st}"><span class="dlb r tlb"><i style="width:${Math.min(100, x.pct)}%"></i></span><b>${x.d}<small>/${x.meta}</small></b><em class="tlp">${x.pct}%</em></span>
-      <span class="vxs ${st === 'off' ? 'z' : st}">${im(PILL[st][0], 18)}${PILL[st][1]}</span></div>`; }).join('');
+    const lines = ls.map(l => { const x = lnM(l, w), st = stOf(l, x), lim = goalW(x), sk = streak(l, x), done = x.d >= x.meta;
+      return `<div class="lcl ${l.tipo}${l.activa ? '' : ' off'}"><div class="lch"><b class="lnk ${l.tipo}">${l.tipo === 'staff' ? 'Staff' : 'Grupo'}</b><span class="lnf">${esc(lnFreq(l))}</span>${sk >= 2 ? `<span class="lnsk">${im('fire', 16)}${sk}</span>` : ''}${done ? `<span class="lnsk gold">${im('trophy', 16)}</span>` : ''}<span class="lcpc ${st === 'off' ? 'z' : st}" title="${x.d} de ${x.meta} en todo el proceso">${x.pct}%</span><button class="lne" data-lne="${esc(l.id)}" title="Ver y editar la línea" aria-label="Ver y editar la línea ${l.tipo} de ${esc(NM[p.id])}">${pen}</button></div>
+      <div class="lcm">${w < x.ws ? `<em class="mut">Inicia sem. ${x.ws}</em>` : `<span class="lnc"><button class="lcb" data-lc="${esc(l.id)}|-1" aria-label="Restar evidencia">−</button><b>${x.wk}<small>${lim ? '/' + lim : ''}</small></b><button class="lcb" data-lc="${esc(l.id)}|1" aria-label="Sumar evidencia">+</button></span>`}<span class="lnw">${strip(l, x)}</span></div>
+</div>`; }).join('');
+    return `<article class="lcard s${pst}"><header class="lcp">${avatar(p)}<div class="lcn"><b>${esc(NM[p.id])}</b>${p.equipo ? `<small>${esc(p.equipo)}</small>` : ''}</div><span class="vxs ${pst === 'n' ? 'z' : pst}">${im(PST[pst][0], 18)}${PST[pst][1]}</span>${lvl}</header>${lines || '<div class="lce">Sin líneas rojas todavía</div>'}${add ? `<div class="lnad">${add}</div>` : ''}</article>`;
   }).join('');
   const gp = gE ? Math.round(gD / gE * 100) : null;
   const med = ['m1', 'm2', 'm3'];
   const podio = best.length ? best.map((b, i) => { const p = D.parts.find(q => q.id === b.l.p); return `<span class="lrbp">${im(med[i], 30)}${p ? avatar(p) : ''}<span><b>${esc(NM[b.l.p] || '')}</b><small>${b.s >= 1 ? (b.s === 1 ? '1 semana cumplida' : b.s + ' semanas seguidas') : b.d + (b.d === 1 ? ' evidencia' : ' evidencias')}</small></span></span>`; }).join('') : `<span class="lrbp empty">${im('spark', 26)}<span><b>¡Arranca la carrera!</b><small>Las mejores rachas aparecen aquí</small></span></span>`;
   return `<section class="lrs lns2"><header class="lrh">${im('trophy', 64)}<div class="lrt"><h3>Líneas rojas · semana ${w}</h3><span class="mut">Suma con <b>+</b> cada evidencia que llega al WhatsApp · el lápiz muestra y edita la línea</span><div class="lrpod">${podio}</div></div>
   <div class="lrk lrk3">${im('check', 40)}<b>${gWk}<small>/${Math.round(gWm)}</small></b><span>evidencias esta semana</span></div><div class="lrk lrk3 tlk ${gp == null ? '' : TLc(gp)}">${im('chartup', 40)}<b>${gp == null ? '—' : gp + '%'}</b><span>cumplimiento a la fecha</span></div><div class="lrk lrk3">${im('gstar', 40)}<b>${ok}<small>/${conL}</small></b><span>al día</span></div></header>
-  <div class="lnr lhh"><span class="ln">Participante</span><span class="lnx">Línea roja</span><span class="lnc">Esta semana</span><span class="lnw">Semanas</span><span class="lpc">Avance total</span><span class="vxs">Ritmo</span></div><div class="lrb">${body}</div></section>`;
+  <div class="lrb lcg">${body}</div></section>`;
 }
 /* ---- Llamas: enrolados acumulados protagonista ---- */
 function lpath(a, w) {

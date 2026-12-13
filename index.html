@@ -1491,6 +1491,15 @@ body.touring .tqb{display:none}
 .l3bar{background:rgba(30,28,61,.06)}.l3bar:hover{background:rgba(30,28,61,.1)}
 .l3add{margin:0 66px 0 0}
 .lns2>.lcg2{padding:10px 6px 12px;margin:0 -6px}
+
+/* v93: pie de indicadores */
+.lc3{flex-wrap:wrap;align-content:center}
+.l3ft{flex:1 0 100%;display:grid;grid-auto-flow:column;grid-auto-columns:1fr;border-top:1px solid rgba(30,28,61,.08);padding-top:8px;margin-top:2px}
+.l3ft span{display:flex;flex-direction:column;align-items:center;gap:1px;font-size:10.5px;font-weight:600;color:#7A7990;text-transform:lowercase}
+.l3ft span+span{border-left:1px solid rgba(30,28,61,.08)}
+.l3ft b{display:inline-flex;align-items:center;gap:2px;font-size:15px;font-weight:800;color:#15133A;line-height:1.2}.l3ft b small{font-size:11px;color:#7A7990}
+.l3ft b.cg{color:#15803D}.l3ft b.ca{color:#B45309}.l3ft b.cr{color:#B91C1C}
+.l3ft .stk{width:16px;height:16px}
 </style>
 </head>
 <body>
@@ -1934,7 +1943,11 @@ function vLR(a, w) {
     const mt = ls.length < 2 ? (ls.some(l => l.tipo === 'grupo') ? 'staff' : 'grupo') : '';
     const miss = mt ? `<div class="l3r"><button class="l3add" data-lne="new|${esc(p.id)}|${mt}">+ Agregar línea ${mt}</button></div>` : '';
     const rk = RK[p.id], lv = pp == null ? (ls.length ? (Dd > 0 ? ['spark', 'En camino', 'a'] : ['seed', 'Arrancando', 'z']) : ['lock', 'Sin líneas', 'z']) : pp >= 100 ? ['trophy', 'Imparable', 'g'] : pp >= 80 ? ['rocket', 'En racha', 'g'] : pp >= 40 ? ['spark', 'En camino', 'a'] : ['seed', 'Arrancando', 'r'], st = rk ? ['m' + rk, 'Top ' + rk + ' del grupo'] : lv;
-    return `<article class="lc3 v${lv[2]}"><div class="l3av"${/seed|lock/.test(st[0]) ? '' : ` title="${st[1]}"`}>${avatar(p)}${/seed|lock/.test(st[0]) ? '' : `<span class="l3lv">${im(st[0], 30)}</span>`}</div><div class="l3c"><div class="l3n"><b>${esc(NM[p.id])}</b>${pp != null ? `<span class="lcpp ${TLc(pp)}">${pp}%</span>` : ''}</div>${lines}${miss}</div></article>`;
+    const act = ls.filter(l => l.activa), xs = act.map(l => ({l, x: lnM(l, w)})), tD = xs.reduce((t, o) => t + o.x.d, 0), tM = xs.reduce((t, o) => t + o.x.meta, 0), ws0 = xs.length ? Math.min(...xs.map(o => o.x.ws)) : 0, wl = xs.filter(o => goalW(o.x));
+    let sw = 0, sn = 0; if (wl.length) for (let s = ws0; s <= w; s++) { const on = wl.filter(o => s >= o.x.ws); if (!on.length) continue; const ok = on.every(o => (+val(p.id, o.l.id, s) || 0) >= goalW(o.x)); if (closed(s) || ok) { sn++; if (ok) sw++; } }
+    const bs = Math.max(0, ...xs.map(o => streak(o.l, o.x)));
+    const pc = tM ? Math.round(tD / tM * 100) : 0, ft = xs.length ? `<footer class="l3ft"><span title="Avance sobre la meta total del proceso"><b>${pc}%</b>del proceso</span><span title="Evidencias acumuladas de la meta total"><b>${tD}<small>/${tM}</small></b>evidencias</span>${pp == null ? '' : `<span title="Evidencias frente a lo esperado hasta hoy"><b class="c${TLc(pp)}">${pp}%</b>ritmo</span>`}${sn ? `<span title="Semanas con las líneas semanales cumplidas"><b>${sw}<small>/${sn}</small></b>semanas</span>` : ''}${bs ? `<span title="Racha de semanas seguidas"><b>${im('fire', 16)}${bs}</b>racha</span>` : ''}</footer>` : '';
+    return `<article class="lc3 v${lv[2]}"><div class="l3av"${/seed|lock/.test(st[0]) ? '' : ` title="${st[1]}"`}>${avatar(p)}${/seed|lock/.test(st[0]) ? '' : `<span class="l3lv">${im(st[0], 30)}</span>`}</div><div class="l3c"><div class="l3n"><b>${esc(NM[p.id])}</b></div>${lines}${miss}</div>${ft}</article>`;
   };
   const RK = {}; people.filter(x => x.Dd > 0).sort((x, y) => (y.pp ?? -1) - (x.pp ?? -1) || y.Dd - x.Dd).slice(0, 3).forEach((x, i) => RK[x.p.id] = i + 1);
   const body = people.slice().sort((x, y) => (y.pp ?? -1) - (x.pp ?? -1) || y.Dd - x.Dd || x.p.nombre.localeCompare(y.p.nombre)).map(card).join('');

@@ -1591,6 +1591,18 @@ b.lpnm{text-align:left;font-size:14px;font-weight:700;color:#15133A;white-space:
 .tmi.done{animation:tmglowi 2.6s ease-in-out infinite;animation-delay:var(--d,0s)}
 @media (prefers-reduced-motion:reduce){.tmn.done .tmc,.tmn.done .tmc>.stk,.tmi.done{animation:none}}
 @media print{.tmn.done .tmc,.tmn.done .tmc>.stk,.tmi.done{animation:none}}
+
+/* v101: pulso que recorre la línea hasta HOY */
+.tmpl{position:absolute;top:44px;left:4%;width:70px;height:16px;transform:translateX(-100%);pointer-events:none;z-index:2;animation:tmrun 4.2s linear infinite;background:radial-gradient(circle at calc(100% - 8px) 50%,#fff 0 4px,rgba(255,236,150,.95) 6px,rgba(255,200,40,0) 10px),linear-gradient(90deg,rgba(255,200,40,0),rgba(255,214,90,.85));border-radius:99px;filter:drop-shadow(0 0 6px rgba(255,190,20,.9))}
+@keyframes tmrun{0%{left:4%;opacity:0}4%{opacity:1}71%{left:var(--b);opacity:1}78%,100%{left:var(--b);opacity:0}}
+@keyframes tmhit{0%{box-shadow:0 0 0 2px #F4B300,0 0 0 10px rgba(244,179,0,.32),0 0 26px 6px rgba(255,200,40,.85)}30%,100%{box-shadow:0 0 0 2px #F4B300,0 0 0 0 rgba(244,179,0,0),0 4px 10px rgba(30,28,61,.15)}}
+@keyframes tmhiti{0%{box-shadow:0 0 0 2px #F4B300,0 0 0 7px rgba(244,179,0,.32),0 0 16px 4px rgba(255,200,40,.85)}30%,100%{box-shadow:0 0 0 2px #F4B300,0 0 0 0 rgba(244,179,0,0)}}
+@keyframes tmicoh{0%{transform:scale(1.14)}30%,100%{transform:scale(1)}}
+.tmn.done .tmc{animation:tmhit 4.2s ease-out infinite;animation-delay:var(--d,0s)}
+.tmn.done .tmc>.stk{animation:tmicoh 4.2s ease-out infinite;animation-delay:var(--d,0s)}
+.tmi.done{animation:tmhiti 4.2s ease-out infinite;animation-delay:var(--d,0s)}
+@media (prefers-reduced-motion:reduce){.tmpl{display:none}}
+@media print{.tmpl{display:none}}
 </style>
 </head>
 <body>
@@ -2181,14 +2193,15 @@ function tline(w) {
   const td = new Date(), today = new Date(td.getFullYear(), td.getMonth(), td.getDate()), tPct = span ? Math.max(0, Math.min(1, (today - r0) / span)) : null, tDay = span ? Math.round((today - r0) / 864e5) + 1 : 0, tTot = span ? Math.round(span / 864e5) + 1 : 0;
   const cur = bl ? -1 : P.findIndex(h => !hDone(h)), ci = cur < 0 ? (bl ? -1 : n) : cur;
   const fill = bl ? 0 : tPct != null ? (fx(today) - 4) / 92 * 100 : ci <= 0 ? 0 : ci >= n ? 100 : xs(ci - 1) + (xs(ci) - xs(ci - 1)) * .5;
+  const PE = 4 + fill * .92, PD = x => (Math.max(0, x - 4) / Math.max(1, PE - 4) * 3).toFixed(2), pulse = bl || fill <= 0 ? '' : `<span class="tmpl" style="--b:${PE}%" aria-hidden="true"></span>`;
   const mk = !bl && tPct != null ? `<span class="tmy" style="left:${fx(today)}%" title="Hoy: día ${tDay} de ${tTot}"><span class="tmyh">${im('rocket', 30)}<em>HOY</em><b>${Math.round(tPct * 100)}%</b></span><i class="tmyl"></i><i class="tmyd"></i></span>` : '';
   const xOf0 = o => { let k = P.findIndex(h => h.orden > o); if (k < 0) return xs(n - 1) + 2; if (k === 0) return 2; const a = P[k - 1], b = P[k]; return xs(k - 1) + (xs(k) - xs(k - 1)) * (o - a.orden) / (b.orden - a.orden); };
   const nodes = P.map((h, i) => { const done = !bl && hDone(h), now = !bl && i === cur, st = done ? 'done' : now ? 'now' : 'fut';
-    return `<button class="tmn ${st}" style="left:${xs(i)}%;--d:${(xs(i) / 100 * 1.6).toFixed(2)}s" data-hi="${esc(h.id)}" aria-label="${esc(h.nombre)}${done ? ', completado' : now ? ', en curso' : ''}"><span class="tmc">${im(h.icono || 'star', 40, st === 'fut')}${done ? `<i class="tmk">${im('check', 18)}</i>` : ''}${now ? '<i class="tmf">Aquí vamos</i>' : ''}</span><b>${esc(h.nombre)}</b><small>${bl ? '____' : h.fecha ? hFecha(h.fecha) : 'Por definir'}</small></button>`; }).join('');
+    return `<button class="tmn ${st}" style="left:${xs(i)}%;--d:${PD(xs(i))}s" data-hi="${esc(h.id)}" aria-label="${esc(h.nombre)}${done ? ', completado' : now ? ', en curso' : ''}"><span class="tmc">${im(h.icono || 'star', 40, st === 'fut')}${done ? `<i class="tmk">${im('check', 18)}</i>` : ''}${now ? '<i class="tmf">Aquí vamos</i>' : ''}</span><b>${esc(h.nombre)}</b><small>${bl ? '____' : h.fecha ? hFecha(h.fecha) : 'Por definir'}</small></button>`; }).join('');
   const xOf = h => span && dD(h.fecha) ? fx(dD(h.fecha)) : xOf0(h.orden);
-  const mids = hs.filter(h => h.tipo === 'intermedia').map(h => `<button class="tmi${!bl && hDone(h) ? ' done' : ''}" style="left:${xOf(h)}%;--d:${(xOf(h) / 100 * 1.6).toFixed(2)}s" data-hi="${esc(h.id)}" title="${esc(h.nombre)}${h.fecha ? ' · ' + hFecha(h.fecha) : ''}" aria-label="${esc(h.nombre)}">${im(h.icono || 'flag', 20)}</button><span class="tmil${!bl && hDone(h) ? ' done' : ''} ${(() => { const x = xOf(h), ns = hs.filter(k => k.tipo !== 'intermedia').map(xOf).sort((a, b) => Math.abs(a - x) - Math.abs(b - x)); return ns.length && ns[0] > x ? 'tmL' : 'tmR'; })()}" style="left:${xOf(h)}%" aria-hidden="true">${esc(h.nombre)}</span>`).join('');
+  const mids = hs.filter(h => h.tipo === 'intermedia').map(h => `<button class="tmi${!bl && hDone(h) ? ' done' : ''}" style="left:${xOf(h)}%;--d:${PD(xOf(h))}s" data-hi="${esc(h.id)}" title="${esc(h.nombre)}${h.fecha ? ' · ' + hFecha(h.fecha) : ''}" aria-label="${esc(h.nombre)}">${im(h.icono || 'flag', 20)}</button><span class="tmil${!bl && hDone(h) ? ' done' : ''} ${(() => { const x = xOf(h), ns = hs.filter(k => k.tipo !== 'intermedia').map(xOf).sort((a, b) => Math.abs(a - x) - Math.abs(b - x)); return ns.length && ns[0] > x ? 'tmL' : 'tmR'; })()}" style="left:${xOf(h)}%" aria-hidden="true">${esc(h.nombre)}</span>`).join('');
   const nd = bl ? 0 : P.filter(hDone).length;
-  return `<div class="tml"><div class="tmh">${im('flag', 34)}<div><b>Ruta del programa</b><small>${bl ? '___ de ' + n : nd + ' de ' + n + ' hitos'}</small></div>${bl ? '' : '<button class="tma" data-hi="new" aria-label="Agregar hito">+</button>'}</div><div class="tmr"><div class="tmin"><div class="tmt"><i style="width:${fill}%"></i></div>${mids}${nodes}${mk}</div></div></div>`;
+  return `<div class="tml"><div class="tmh">${im('flag', 34)}<div><b>Ruta del programa</b><small>${bl ? '___ de ' + n : nd + ' de ' + n + ' hitos'}</small></div>${bl ? '' : '<button class="tma" data-hi="new" aria-label="Agregar hito">+</button>'}</div><div class="tmr"><div class="tmin"><div class="tmt"><i style="width:${fill}%"></i></div>${pulse}${mids}${nodes}${mk}</div></div></div>`;
 }
 
 /* baterías de líneas rojas (tarjeta Principal); cols = columnas, se ajusta en fit() con lrFit */

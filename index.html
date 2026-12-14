@@ -1581,6 +1581,16 @@ b.lpnm{text-align:left;font-size:14px;font-weight:700;color:#15133A;white-space:
 .l3av{background:linear-gradient(135deg,#1E1C3D,#4A43AA)}
 .lpsa .ava{box-shadow:0 0 0 2px #2B2859}
 .lns2>.lcg2,.lpn{background:#F3F4F8;border-radius:14px;margin:8px 0 0;padding:14px}
+
+/* v100: pulso en etapas cumplidas (ola de izquierda a hoy) */
+@keyframes tmglow{0%,100%{box-shadow:0 0 0 2px #F4B300,0 0 0 0 rgba(244,179,0,0),0 4px 10px rgba(30,28,61,.15)}45%{box-shadow:0 0 0 2px #F4B300,0 0 0 9px rgba(244,179,0,.28),0 0 22px 4px rgba(255,200,40,.75)}}
+@keyframes tmglowi{0%,100%{box-shadow:0 0 0 2px #F4B300,0 0 0 0 rgba(244,179,0,0)}45%{box-shadow:0 0 0 2px #F4B300,0 0 0 6px rgba(244,179,0,.3),0 0 14px 3px rgba(255,200,40,.75)}}
+@keyframes tmico{0%,100%{transform:scale(1)}45%{transform:scale(1.1)}}
+.tmn.done .tmc{animation:tmglow 2.6s ease-in-out infinite;animation-delay:var(--d,0s)}
+.tmn.done .tmc>.stk{animation:tmico 2.6s ease-in-out infinite;animation-delay:var(--d,0s)}
+.tmi.done{animation:tmglowi 2.6s ease-in-out infinite;animation-delay:var(--d,0s)}
+@media (prefers-reduced-motion:reduce){.tmn.done .tmc,.tmn.done .tmc>.stk,.tmi.done{animation:none}}
+@media print{.tmn.done .tmc,.tmn.done .tmc>.stk,.tmi.done{animation:none}}
 </style>
 </head>
 <body>
@@ -2174,9 +2184,9 @@ function tline(w) {
   const mk = !bl && tPct != null ? `<span class="tmy" style="left:${fx(today)}%" title="Hoy: día ${tDay} de ${tTot}"><span class="tmyh">${im('rocket', 30)}<em>HOY</em><b>${Math.round(tPct * 100)}%</b></span><i class="tmyl"></i><i class="tmyd"></i></span>` : '';
   const xOf0 = o => { let k = P.findIndex(h => h.orden > o); if (k < 0) return xs(n - 1) + 2; if (k === 0) return 2; const a = P[k - 1], b = P[k]; return xs(k - 1) + (xs(k) - xs(k - 1)) * (o - a.orden) / (b.orden - a.orden); };
   const nodes = P.map((h, i) => { const done = !bl && hDone(h), now = !bl && i === cur, st = done ? 'done' : now ? 'now' : 'fut';
-    return `<button class="tmn ${st}" style="left:${xs(i)}%" data-hi="${esc(h.id)}" aria-label="${esc(h.nombre)}${done ? ', completado' : now ? ', en curso' : ''}"><span class="tmc">${im(h.icono || 'star', 40, st === 'fut')}${done ? `<i class="tmk">${im('check', 18)}</i>` : ''}${now ? '<i class="tmf">Aquí vamos</i>' : ''}</span><b>${esc(h.nombre)}</b><small>${bl ? '____' : h.fecha ? hFecha(h.fecha) : 'Por definir'}</small></button>`; }).join('');
+    return `<button class="tmn ${st}" style="left:${xs(i)}%;--d:${(xs(i) / 100 * 1.6).toFixed(2)}s" data-hi="${esc(h.id)}" aria-label="${esc(h.nombre)}${done ? ', completado' : now ? ', en curso' : ''}"><span class="tmc">${im(h.icono || 'star', 40, st === 'fut')}${done ? `<i class="tmk">${im('check', 18)}</i>` : ''}${now ? '<i class="tmf">Aquí vamos</i>' : ''}</span><b>${esc(h.nombre)}</b><small>${bl ? '____' : h.fecha ? hFecha(h.fecha) : 'Por definir'}</small></button>`; }).join('');
   const xOf = h => span && dD(h.fecha) ? fx(dD(h.fecha)) : xOf0(h.orden);
-  const mids = hs.filter(h => h.tipo === 'intermedia').map(h => `<button class="tmi${!bl && hDone(h) ? ' done' : ''}" style="left:${xOf(h)}%" data-hi="${esc(h.id)}" title="${esc(h.nombre)}${h.fecha ? ' · ' + hFecha(h.fecha) : ''}" aria-label="${esc(h.nombre)}">${im(h.icono || 'flag', 20)}</button><span class="tmil${!bl && hDone(h) ? ' done' : ''} ${(() => { const x = xOf(h), ns = hs.filter(k => k.tipo !== 'intermedia').map(xOf).sort((a, b) => Math.abs(a - x) - Math.abs(b - x)); return ns.length && ns[0] > x ? 'tmL' : 'tmR'; })()}" style="left:${xOf(h)}%" aria-hidden="true">${esc(h.nombre)}</span>`).join('');
+  const mids = hs.filter(h => h.tipo === 'intermedia').map(h => `<button class="tmi${!bl && hDone(h) ? ' done' : ''}" style="left:${xOf(h)}%;--d:${(xOf(h) / 100 * 1.6).toFixed(2)}s" data-hi="${esc(h.id)}" title="${esc(h.nombre)}${h.fecha ? ' · ' + hFecha(h.fecha) : ''}" aria-label="${esc(h.nombre)}">${im(h.icono || 'flag', 20)}</button><span class="tmil${!bl && hDone(h) ? ' done' : ''} ${(() => { const x = xOf(h), ns = hs.filter(k => k.tipo !== 'intermedia').map(xOf).sort((a, b) => Math.abs(a - x) - Math.abs(b - x)); return ns.length && ns[0] > x ? 'tmL' : 'tmR'; })()}" style="left:${xOf(h)}%" aria-hidden="true">${esc(h.nombre)}</span>`).join('');
   const nd = bl ? 0 : P.filter(hDone).length;
   return `<div class="tml"><div class="tmh">${im('flag', 34)}<div><b>Ruta del programa</b><small>${bl ? '___ de ' + n : nd + ' de ' + n + ' hitos'}</small></div>${bl ? '' : '<button class="tma" data-hi="new" aria-label="Agregar hito">+</button>'}</div><div class="tmr"><div class="tmin"><div class="tmt"><i style="width:${fill}%"></i></div>${mids}${nodes}${mk}</div></div></div>`;
 }

@@ -1818,6 +1818,58 @@ b.lpnm{text-align:left;font-size:14px;font-weight:700;color:#15133A;white-space:
 /* v112: que el brillo y sombras de las tarjetas no se recorten */
 .pjl{padding:6px 8px 10px;margin:-6px -8px -10px}
 .pja.lvr,.pja.lva{margin:2px 0}
+/* v113: pestañas de seguimiento del proyecto */
+.pjtb{display:flex;gap:4px;flex-wrap:wrap;border-bottom:1px solid #ECEDF3;padding-bottom:8px;margin-bottom:8px}
+.pjtb button{all:unset;cursor:pointer;display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:800;color:#4B4A63;padding:6px 12px;border-radius:12px}
+.pjtb button:hover{background:#F1F2F7}.pjtb button.on{background:linear-gradient(135deg,#1E1C3D,#4A43AA);color:#fff;box-shadow:0 4px 12px rgba(74,67,170,.3)}.pjtb button:focus-visible{outline:2px solid #4A43AA}
+.pjpr{margin-bottom:8px}.pjpr .ppc{margin-left:0}
+/* línea de tiempo */
+.tlv{flex:1;min-height:0;display:flex;flex-direction:column}
+.tlvh{position:relative;height:18px;border-bottom:1px solid #ECEDF3;margin:0 8px}.tlvh span{position:absolute;top:0;font-size:10.5px;font-weight:800;color:var(--mut);text-transform:uppercase;border-left:1px solid #E1E3EA;padding-left:4px;white-space:nowrap}
+.tlvs{flex:1;min-height:0;overflow-y:auto;scrollbar-width:thin;padding:0 8px}
+.tlvc{position:relative;background:repeating-linear-gradient(90deg,transparent 0 calc(10% - 1px),#F2F3F7 calc(10% - 1px) 10%)}
+.tlvt{position:absolute;top:0;bottom:0;border-left:2px dashed #EF4444;z-index:2;pointer-events:none}.tlvt em{position:sticky;top:0;display:inline-block;transform:translateX(-50%);font-style:normal;font-size:10px;font-weight:900;color:#fff;background:#EF4444;border-radius:6px;padding:1px 6px}
+.tlb2{all:unset;box-sizing:border-box;cursor:pointer;position:absolute;height:38px;border-radius:12px;display:flex;align-items:center;gap:6px;padding:0 6px 0 4px;min-width:150px;overflow:hidden;background:#E7E8F1;color:#2E2D45;box-shadow:0 2px 6px rgba(30,28,61,.1);transition:transform .15s}
+.tlb2:hover{transform:translateY(-2px);z-index:3}.tlb2>i{position:absolute;left:0;top:0;bottom:0;background:rgba(244,179,0,.45);border-radius:12px}
+.tlb2>*{position:relative}.tlb2 b{flex:1;min-width:0;font-size:12px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tlbi{width:30px;height:30px;border-radius:50%;background:#fff;display:grid;place-items:center;flex:none}
+.tlb2.ok{background:linear-gradient(90deg,#F4B300,#FFD966);color:#3D2A00}.tlb2.now{background:linear-gradient(90deg,#4A43AA,#7C75E0);color:#fff}.tlb2.late{background:linear-gradient(90deg,#DC2626,#FF8A65);color:#fff}
+.tlm2{all:unset;cursor:pointer;position:absolute;display:flex;align-items:center;gap:6px;transform:translateX(-21px)}.tlm2.fl{flex-direction:row-reverse;transform:translateX(calc(-100% + 21px))}.tlm2.fl .tlmt{text-align:right}
+.tlmd{width:40px;height:40px;border-radius:12px;transform:rotate(45deg) scale(.8);display:grid;place-items:center;background:#fff;box-shadow:0 0 0 2.5px #C9CCE0,0 3px 8px rgba(30,28,61,.15)}.tlmd img{transform:rotate(-45deg)}
+.tlm2.ok .tlmd{box-shadow:0 0 0 3px #F4B300,0 3px 10px rgba(244,179,0,.4)}.tlm2.now .tlmd{box-shadow:0 0 0 3px #4A43AA}.tlm2.late .tlmd{box-shadow:0 0 0 3px #EF4444;animation:mlate 1.6s infinite}
+.tlmt{display:flex;flex-direction:column;line-height:1.1;background:rgba(255,255,255,.85);border-radius:6px;padding:1px 4px}.tlmt b{font-size:11.5px;font-weight:800;color:#15133A;white-space:nowrap}.tlmt small{font-size:10px;font-weight:700;color:var(--mut)}.tlm2.late .tlmt b{color:#C62835}
+.tlvl{display:flex;gap:12px;justify-content:flex-end;padding:6px 8px 0;font-size:10.5px;font-weight:700;color:var(--mut)}.tlvl span::before{content:"";display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:4px;vertical-align:-1px}
+.tlvl .ok::before{background:#F4B300}.tlvl .now::before{background:#4A43AA}.tlvl .late::before{background:#EF4444}.tlvl .fu::before{background:#D5D7E4}
+/* avance */
+.avw{flex:1;min-height:0;overflow-y:auto;display:flex;flex-direction:column;gap:10px}
+.avts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.avt2{display:flex;align-items:center;gap:8px;background:#F6F7FA;border-radius:14px;padding:8px 10px}.avt2>span{display:flex;flex-direction:column}.avt2 b{font-size:20px;font-weight:900;color:#15133A;line-height:1.1}.avt2 small{font-size:11px;font-weight:700;color:var(--mut)}
+.avt2.g{background:#EAF9EF}.avt2.g b{color:#15803D}.avt2.r{background:#FEF0F0}.avt2.r b{color:#B91C1C}.avt2.a{background:#FFF7E6}.avt2.a b{color:#B45309}
+.avg2{display:grid;grid-template-columns:1fr 1fr;gap:10px;flex:1;min-height:0}
+.avc{background:#F9FAFC;border-radius:14px;padding:8px 10px;display:flex;flex-direction:column;min-height:0}
+.avh{display:flex;align-items:center;justify-content:space-between}.avh b{font-size:13px;font-weight:900;color:#15133A}
+.avlg{display:flex;align-items:center;gap:6px;font-size:11px;font-weight:700;color:#4B4A63}.avlg i{display:inline-block;width:16px;height:3px;border-radius:2px}.avlg i.r{background:#4A43AA}.avlg i.p{background:repeating-linear-gradient(90deg,#9A9CB0 0 4px,transparent 4px 7px)}
+.avs{width:100%;flex:1;min-height:150px}
+.avg{stroke:#E6E8EF;stroke-width:1}.avy{font-size:10px;fill:#6B6A85;font-weight:600}
+.avp{fill:none;stroke:#9A9CB0;stroke-width:2;stroke-dasharray:5 4}.avr{fill:none;stroke:#4A43AA;stroke-width:2.5;stroke-linejoin:round}.avpt circle:last-of-type{fill:#4A43AA;stroke:#fff;stroke-width:2}.avpt:hover circle:last-of-type{r:6.5}
+.avt{stroke:#EF4444;stroke-width:1.5;stroke-dasharray:3 3}.avtl{font-size:10px;font-weight:800;fill:#EF4444}
+.avk{display:flex;flex-wrap:wrap;gap:12px;align-items:center;font-size:11.5px;color:#4B4A63}.avk b{color:#15133A}
+/* equipo */
+.eqw{flex:1;min-height:0;display:grid;grid-template-columns:3fr 2fr;gap:10px}
+.eqc{display:flex;flex-direction:column;min-height:0;background:#F9FAFC;border-radius:14px;padding:8px 10px}
+.eqc h5{margin:0 0 6px;display:flex;align-items:center;gap:6px;font-size:13px;font-weight:900;color:#15133A}.eqc h5 small{margin-left:auto;font-size:10.5px;font-weight:700;color:var(--mut)}
+.eql{list-style:none;margin:0;padding:0;overflow-y:auto;scrollbar-width:thin;display:flex;flex-direction:column;gap:4px}
+.eql li{display:grid;grid-template-columns:26px 30px minmax(0,1fr) minmax(0,1.3fr) 52px 40px;align-items:center;gap:8px;background:#fff;border-radius:10px;padding:4px 8px}
+.eql li.ok{background:linear-gradient(90deg,#fff,#FFF3CF)}
+.eql .ava{width:30px;height:30px;font-size:11px}
+.eqr{display:grid;place-items:center}.eqr i{font-style:normal;font-size:12px;font-weight:900;color:#6B6A85}
+.eqn{display:flex;flex-direction:column;min-width:0}.eqn b{font-size:12.5px;font-weight:800;color:#15133A;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.eqn small{font-size:10.5px;color:var(--mut);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.eqb{position:relative;height:12px;border-radius:999px;background:#EEF0F5}.eqb i{position:absolute;left:0;top:0;bottom:0;border-radius:999px;background:linear-gradient(90deg,#E39A00,#FFD966)}.eqb u{position:absolute;top:-3px;bottom:-3px;width:2px;background:#15133A}
+.eqv{font-size:11px;color:var(--mut);text-align:right}.eqv b{font-size:14px;color:#15133A}
+.ldl li{grid-template-columns:30px minmax(0,1fr) minmax(0,1.2fr)}
+.ldb{display:flex;height:20px;border-radius:999px;overflow:hidden;gap:2px}.ldb i{display:grid;place-items:center;font-style:normal;font-size:10.5px;font-weight:900;color:#fff;min-width:18px}
+.ldb .late{background:#EF4444}.ldb .now{background:#4A43AA}.ldb .fu{background:#C9CCE0;color:#2E2D45}.ldb .ok{background:#F4B300;color:#3D2A00}
+@media screen and (max-width:860px){.avts{grid-template-columns:1fr 1fr}.avg2,.eqw{grid-template-columns:1fr}.tlvs{overflow-x:auto}.tlvc{width:900px}.tlvh{display:none}}
 </style>
 </head>
 <body>
@@ -2638,8 +2690,40 @@ function vProyecto(w) {
   const okRows = PH2.filter(h => ST.get(h) === 'ok'), rest = PH2.filter(h => ST.get(h) !== 'ok');
   const fold = okRows.length ? `<button class="pjg pjf" data-pjok="1"><span class="pjn">${im('check', 20)}<b>${okRows.length} hechas</b></span><span></span><span class="pjd">${V.pjok ? 'Ocultar' : 'Ver'}</span><span class="pjbar"></span><span class="pjs">${V.pjok ? '▴' : '▾'}</span></button>` : '';
   const gantt = `<div class="pjgh"><span>Tarea</span><span>Responsables</span><span>Fecha</span><span class="pjm">${ticks.join('')}</span><span>Estado</span></div><div class="pjgs">${tx >= 0 && tx <= 100 ? `<div class="pjtoday" style="--x:${tx}"><em>Hoy</em></div>` : ''}${fold}${V.pjok ? okRows.map(row).join('') : ''}${rest.map(row).join('') || '<span class="tke">Nada en este periodo</span>'}</div>`;
-  const md = V.pjm || 'tab';
-  const right = `<div class="pjc pjgw"><h4>${im('chartup', 22)}Tareas ${perCtl()}<span class="pjmt"><button data-pjm="tab" class="${md === 'tab' ? 'on' : ''}">Tablero</button><button data-pjm="gan" class="${md === 'gan' ? 'on' : ''}">Cronograma</button></span></h4>${md === 'tab' ? board : gantt}</div>`;
+  // línea de tiempo visual (carriles)
+  const tlv = (() => { const items = PH2.slice().sort((a, b) => a.fecha.localeCompare(b.fecha)), lanes = [], out = [];
+    items.forEach(h => { const a = XR(h.fecha), rng = h.fin && h.fin > h.fecha, b = rng ? XR(h.fin) : a; if (b < -1 || a > 101) return; const A = cl(a, 0, 100), B = cl(b, 0, 100), x1 = Math.max(B, A + (rng ? 15 : 17)); let L = lanes.findIndex(e => e < A - .5); if (L < 0) { L = lanes.length; lanes.push(0); } lanes[L] = x1; out.push({h, A, B, L, rng}); });
+    const LH = 52, H = Math.max(3, lanes.length) * LH + 10;
+    const bars = out.map(({h, A, B, L, rng}) => { const st = ST.get(h), p = hProg(h), pf = p && st !== 'ok' ? Math.round(cl(p.f * 100, 0, 100)) : null, flip = A > 80;
+      return rng ? `<button class="tlb2 ${st}" data-hi="${esc(h.id)}" style="left:${A}%;width:${Math.max(1.5, B - A)}%;top:${L * LH + 8}px" title="${esc(h.nombre)} · ${hFecha(h.fecha)} – ${hFecha(h.fin)}${p ? ' · ' + p.txt : ''}">${pf != null ? `<i style="width:${pf}%"></i>` : ''}<span class="tlbi">${im(h.icono || 'flag', 24)}</span><b>${esc(h.nombre)}${pf != null ? ` · ${pf}%` : ''}</b>${respAv(h.responsable, 3)}</button>`
+        : `<button class="tlm2 ${st}${flip ? ' fl' : ''}" data-hi="${esc(h.id)}" style="left:${A}%;top:${L * LH + 6}px" title="${esc(h.nombre)} · ${hFecha(h.fecha)}${p ? ' · ' + p.txt : ''}"><span class="tlmd">${im(h.icono || 'flag', 22)}</span><span class="tlmt"><b>${esc(h.nombre)}</b><small>${hFecha(h.fecha)}${pf != null ? ' · ' + pf + '%' : ''}</small></span></button>`; }).join('');
+    return `<div class="tlv"><div class="tlvh">${ticks.join('')}</div><div class="tlvs"><div class="tlvc" style="height:${H}px">${tx >= 0 && tx <= 100 ? `<div class="tlvt" style="left:${tx}%"><em>Hoy</em></div>` : ''}${bars || '<span class="tke">Nada en este periodo</span>'}</div></div><div class="tlvl"><span class="ok">Hecha</span><span class="now">En curso</span><span class="late">Atrasada</span><span class="fu">Por empezar</span></div></div>`; })();
+  // avance vs plan
+  const avance = (() => { const ws0 = start(), wEnd = s => new Date(ws0.getFullYear(), ws0.getMonth(), ws0.getDate() + s * 7 - 1), n = allAct().length, x0 = dIso(vIni || td), x1 = dIso(C.meta_fecha || C.bono_fin || td), xs = +x1 - +x0 || 1;
+    const chart = (ttl, unit, goal, planAt, realAt, fmt, marks) => { const W = 560, Hh = 230, P = {l: 52, r: 18, t: 16, b: 28}, X = d => P.l + (W - P.l - P.r) * cl((+d - +x0) / xs, 0, 1), Y = v => Hh - P.b - (Hh - P.t - P.b) * cl(v / (goal || 1), 0, 1.05);
+      const pl = []; for (let d = new Date(x0); d <= x1; d = new Date(d.getFullYear(), d.getMonth(), d.getDate() + 2)) pl.push(`${X(d).toFixed(1)},${Y(planAt(toIso(d))).toFixed(1)}`);
+      const rp = []; for (let s = 1; s <= N(); s++) { const e = wEnd(s), d = e > today ? today : e; if (d < x0 || wEnd(s - 1) >= today) continue; rp.push({d, v: realAt(s)}); }
+      const last = rp[rp.length - 1], plv = planAt(td);
+      const grid = [0, .25, .5, .75, 1].map(f => `<line x1="${P.l}" x2="${W - P.r}" y1="${Y(goal * f)}" y2="${Y(goal * f)}" class="avg"/><text x="${P.l - 6}" y="${Y(goal * f) + 4}" text-anchor="end" class="avy">${fmt(goal * f)}</text>`).join('');
+      const mk = (marks || []).map(m => `<g><image href="${IMG.star}" x="${X(dIso(m.d)) - 8}" y="${Y(m.v) - 8}" width="16" height="16"/><title>${hFecha(m.d)}: meta ${fmt(m.v)}</title></g>`).join('');
+      const MN2 = ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sep', 'oct', 'nov', 'dic'], xt = []; for (let d = new Date(x0); d <= x1; d = new Date(d.getFullYear(), d.getMonth(), d.getDate() + 7)) xt.push(`<text x="${X(d)}" y="${Hh - 8}" text-anchor="middle" class="avy">${d.getDate()} ${MN2[d.getMonth()]}</text>`);
+      const tX = X(today), st = SEM(last ? last.v : 0, plv);
+      return `<div class="avc"><div class="avh"><b>${ttl}</b><span class="avlg"><i class="r"></i>Real <i class="p"></i>Plan</span></div><svg viewBox="0 0 ${W} ${Hh}" class="avs" role="img" aria-label="${ttl}: real ${fmt(last ? last.v : 0)}, plan hoy ${fmt(plv)}">${grid}${xt.join('')}<polyline points="${pl.join(' ')}" class="avp"/>${mk}${today >= x0 && today <= x1 ? `<line x1="${tX}" x2="${tX}" y1="${P.t}" y2="${Hh - P.b}" class="avt"/><text x="${tX}" y="${P.t - 4}" text-anchor="middle" class="avtl">Hoy</text>` : ''}${rp.length ? `<polyline points="${rp.map(q => X(q.d).toFixed(1) + ',' + Y(q.v).toFixed(1)).join(' ')}" class="avr"/>${rp.map(q => `<g class="avpt"><circle cx="${X(q.d)}" cy="${Y(q.v)}" r="10" fill="transparent"/><circle cx="${X(q.d)}" cy="${Y(q.v)}" r="4.5"/><title>${hFecha(toIso(q.d))}: ${fmt(q.v)}</title></g>`).join('')}` : ''}</svg>
+        <div class="avk"><span class="pjsm ${st}">${st === 'g' ? '✓ Al plan' : st === 'n' ? 'Aún sin plan' : 'Bajo el plan'}</span><span>Real <b>${fmt(last ? last.v : 0)}</b></span><span>Plan hoy <b>${fmt(plv)}</b></span><span>Meta <b>${fmt(goal)}</b></span></div></div>`; };
+    const bPlan = t => Math.round(bonoPlan(t) * n), bReal = s => allAct().reduce((t, p) => t + bonosOf(p.id, s), 0);
+    const gl = g.goal || 1, bf = C.bono_fin || td, mPlan = t => t <= bf ? bPlan(t) * bv : (() => { const a = bmeta * bv, f = (dIso(t) - dIso(bf)) / Math.max(1, dIso(C.meta_fecha || bf) - dIso(bf)); return a + (gl - a) * cl(f, 0, 1); })();
+    const days = Math.max(1, Math.round((dIso(bf) - today) / 864e5)), need = Math.max(0, bmeta - btot), rN = need / days, el = Math.max(1, Math.round((today - x0) / 864e5)), rA = today > x0 ? btot / el : 0, proj = Math.round(btot + rA * days);
+    const tile = (ic, v, l, s) => `<span class="avt2 ${s || ''}">${im(ic, 30)}<span><b>${v}</b><small>${l}</small></span></span>`;
+    return `<div class="avw"><div class="avts">${tile('fire', rN.toFixed(1), 'bonos por día necesarios', '')}${tile('rocket', rA.toFixed(1), 'bonos por día actuales', rA >= rN && rA > 0 ? 'g' : today > x0 ? 'r' : '')}${tile('chartup', proj + '/' + bmeta, 'proyección al ' + hFecha(bf), proj >= bmeta ? 'g' : today > x0 ? 'a' : '')}${tile('hourglass', days, 'días de venta restantes', '')}</div><div class="avg2">${chart('Bonos vendidos', 'bonos', bmeta, bPlan, bReal, v => Math.round(v), bonoCortes().map(c => ({d: c.d, v: c.n * n})))}${chart('Dinero recaudado', '$', gl, mPlan, s => din ? G(din, s).v : 0, v => COPc(v), [{d: bf, v: bmeta * bv}, {d: C.meta_fecha || bf, v: gl}])}</div></div>`; })();
+  // equipo: ranking de bonos y carga por responsable
+  const equipo = (() => { const pe2 = Math.round(bonoPlan(td)), P2 = allAct().map(p => ({p, b: bonosOf(p.id, w)})).sort((a, b) => b.b - a.b || String(NM[a.p.id]).localeCompare(NM[b.p.id]));
+    const rows = P2.map((q, i) => { const f = cl(q.b / bm * 100, 0, 100), s = SEM(q.b, pe2); return `<li class="${q.b >= bm ? 'ok' : ''}"><span class="eqr">${q.b > 0 && i < 3 ? im('m' + (i + 1), 22) : `<i>${i + 1}</i>`}</span>${avatar(q.p)}<span class="eqn"><b>${esc(NM[q.p.id])}</b><small>${esc(q.p.equipo || '')}</small></span><span class="eqb"><i style="width:${f}%"></i>${pe2 > 0 ? `<u style="left:${cl(pe2 / bm * 100, 0, 100)}%"></u>` : ''}</span><span class="eqv"><b>${q.b}</b>/${bm}</span>${q.b >= bm ? im('trophy', 22) : pe2 > 0 ? `<span class="pjsm ${s}">${q.b >= pe2 ? '✓' : '−' + (pe2 - q.b)}</span>` : '<span></span>'}</li>`; }).join('');
+    const RS = {}; hs.forEach(h => { const st = ST.get(h); resL(h.responsable).forEach(r => { const k = /^todos$/i.test(r) ? 'Todos' : r; const o = RS[k] = RS[k] || {n: k, late: 0, now: 0, fu: 0, ok: 0}; o[st]++; }); });
+    const sinR = hs.filter(h => ST.get(h) !== 'ok' && !resL(h.responsable).length).length;
+    const ld = Object.values(RS).sort((a, b) => (b.late + b.now + b.fu) - (a.late + a.now + a.fu)).map(o => { const t = o.late + o.now + o.fu + o.ok || 1; return `<li>${o.n === 'Todos' ? `<span class="rsa rsi">${im('bull', 18)}</span>` : respAv(o.n, 1)}<span class="eqn"><b>${esc(o.n)}</b><small>${o.late + o.now + o.fu} pendientes · ${o.ok} hechas</small></span><span class="ldb">${['late', 'now', 'fu', 'ok'].map(k => o[k] ? `<i class="${k}" style="flex:${o[k]}" title="${SL[k]}: ${o[k]}">${o[k]}</i>` : '').join('')}</span></li>`; }).join('');
+    return `<div class="eqw"><div class="eqc"><h5>${im('trophy', 22)}Ranking de bonos <small>${pe2 > 0 ? 'línea = plan de hoy (' + pe2 + ' por persona)' : 'meta ' + bm + ' por persona'}</small></h5><ol class="eql">${rows}</ol></div><div class="eqc"><h5>${im('bull', 22)}Carga por responsable</h5><ul class="eql ldl">${ld || ''}${sinR ? `<li class="sinr"><span class="rsn">?</span><span class="eqn"><b>Sin responsable</b><small>${sinR} tareas por asignar</small></span><span class="ldb"><i class="fu" style="flex:1">${sinR}</i></span></li>` : ''}</ul></div></div>`; })();
+  const md = V.pjm || 'tab', TB = [['tab', 'Tablero', 'flag'], ['tl', 'Línea de tiempo', 'hourglass'], ['gan', 'Cronograma', 'chartup'], ['av', 'Avance', 'rocket'], ['eq', 'Equipo', 'bull']];
+  const right = `<div class="pjc pjgw"><div class="pjtb" role="tablist">${TB.map(([k, t, ic]) => `<button data-pjm="${k}" role="tab" aria-selected="${md === k}" class="${md === k ? 'on' : ''}">${im(ic, 20)}${t}</button>`).join('')}</div>${md === 'av' || md === 'eq' ? '' : `<div class="pjpr">${perCtl()}</div>`}${md === 'tab' ? board : md === 'gan' ? gantt : md === 'tl' ? tlv : md === 'av' ? avance : equipo}</div>`;
   return `${mision(hs, ST)}${head}<div class="pjb"><div class="pjl">${left}</div>${right}</div>`;
 }
 

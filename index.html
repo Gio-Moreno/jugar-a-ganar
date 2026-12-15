@@ -1900,6 +1900,13 @@ b.lpnm{text-align:left;font-size:14px;font-weight:700;color:#15133A;white-space:
 .pjwl .pjc,.pjwl .pjgw{box-shadow:0 1px 2px rgba(30,28,61,.06),0 4px 14px rgba(30,28,61,.06)}
 @media screen and (max-width:860px){.pjwl{padding:8px;border-radius:16px}.pjh2 h3{font-size:19px}}
 @media print{.pjwl{background:#EEEFF5}}
+/* v117: título como separador (sin fondo gris), más grande y con aire */
+.pjwl{background:none;border-radius:0;padding:0;gap:12px}
+.pjh2{padding:14px 4px 6px;gap:14px}
+.pjh2 h3{font-size:28px;white-space:nowrap}
+.pjh2::after{content:"";flex:1;height:2px;background:#D9DBE6;border-radius:2px;margin-left:6px}
+@media screen and (max-width:860px){.pjwl{padding:0}.pjh2{padding:10px 2px 4px}.pjh2 h3{font-size:22px;white-space:normal}}
+@media print{.pjwl{background:none}}
 </style>
 </head>
 <body>
@@ -2667,7 +2674,7 @@ function vProyecto(w) {
   const dd = s => Math.max(0, Math.round((dIso(s) - today) / 864e5)), sB = SEM(btot, bexp), vIni = (hs.find(h => /venta de bonos/i.test(h.nombre)) || {}).fecha;
   const pill = (s, t) => `<i class="pjsm ${s}">${t}</i>`, SC = {g: '#22C55E', a: '#F59E0B', r: '#EF4444', n: '#FFD966'};
   const kpi = (vis, v, l, extra) => `<span class="pjk">${vis}<span><b>${v}</b><small>${l}</small>${extra || ''}</span></span>`;
-  const head = `<div class="pjh2">${im('rocket', 34)}<h3 title="${esc(C.proyecto_objetivo || '')}">${esc(C.proyecto_nombre || 'Proyecto')}</h3></div>`;
+  const head = `<div class="pjh2">${im('rocket', 42)}<h3 title="${esc(C.proyecto_objetivo || '')}">${esc(C.proyecto_nombre || 'Proyecto')}</h3></div>`;
   // alertas cortas
   const al = [], ai = (s, ic, t) => al.push(`<li class="${s}">${im(ic, 20)}<span>${t}</span></li>`);
   late.forEach(h => ai('r', 'stop', `<b>${esc(h.nombre)}</b> atrasada`));

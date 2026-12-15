@@ -1907,6 +1907,10 @@ b.lpnm{text-align:left;font-size:14px;font-weight:700;color:#15133A;white-space:
 .pjh2::after{content:"";flex:1;height:2px;background:#D9DBE6;border-radius:2px;margin-left:6px}
 @media screen and (max-width:860px){.pjwl{padding:0}.pjh2{padding:10px 2px 4px}.pjh2 h3{font-size:22px;white-space:normal}}
 @media print{.pjwl{background:none}}
+/* v118: asa de la barra superior (aparece solo en el borde) */
+body::before{content:"";position:fixed;top:0;left:50%;width:56px;height:5px;margin-left:-28px;border-radius:0 0 6px 6px;background:#C9CBD8;z-index:14;pointer-events:none}
+@media print,screen and (max-width:860px){body::before{display:none}}
+.lnty button small{font-size:11px;font-weight:700;opacity:.7}
 </style>
 </head>
 <body>
@@ -3047,7 +3051,8 @@ window.addEventListener('resize', fit);
   const tb = $('.tb'); let t = null;
   const show = () => { clearTimeout(t); tb.classList.add('show'); };
   const hide = (ms) => { clearTimeout(t); t = setTimeout(() => { if (!tb.matches(':hover') && !tb.contains(document.activeElement)) tb.classList.remove('show'); }, ms); };
-  document.addEventListener('mousemove', e => { if (e.clientY < 64) show(); else if (!tb.matches(':hover')) hide(700); });
+  document.addEventListener('mousemove', e => { if (e.clientY < 6 && !document.querySelector('.modal')) show(); else if (!tb.matches(':hover') && !tb.contains(document.activeElement)) hide(250); });
+  tb.addEventListener('mouseleave', () => hide(250));
   tb.addEventListener('focusin', show); tb.addEventListener('focusout', () => hide(900));
   show(); hide(2500);
 }
@@ -3145,7 +3150,7 @@ function lineBox(key) {
   const p = D.parts.find(x => x.id === l.p); if (!p) return;
   const m = document.createElement('div'); m.className = 'modal';
   m.innerHTML = `<div class="mc lnmc" role="dialog" aria-modal="true" aria-labelledby="lnt"><h3 id="lnt">${im('trophy', 36)}${l.id ? 'Línea roja' : 'Nueva línea roja'} · ${esc(NM[p.id] || p.nombre)}</h3>
-  <div class="seg lnty" role="group" aria-label="Tipo de línea">${[['grupo', 'Del grupo'], ['staff', 'Del staff']].map(([k, t]) => `<button type="button" data-t="${k}" class="${l.tipo === k ? 'on' : ''}" aria-pressed="${l.tipo === k}">${t}</button>`).join('')}</div>
+  <div class="seg lnty" role="group" aria-label="Tipo de línea">${[['grupo', 'Del grupo'], ['staff', 'Del staff']].map(([k, t]) => `<button type="button" data-t="${k}" class="${l.tipo === k ? 'on' : ''}" aria-pressed="${l.tipo === k}">${t}${(D.lineas || []).some(x => x.p === l.p && x.tipo === k) ? '' : ' <small>+ nueva</small>'}</button>`).join('')}</div>
   <label class="lb">Compromiso<textarea class="in" id="lnd" rows="3" placeholder="¿Qué se compromete a hacer?">${esc(l.desc)}</textarea></label>
   <div class="lrmr"><input class="in n" type="number" min="0" id="lnv" value="${l.veces}" aria-label="Número de veces"><span>veces</span><select class="in" id="lnp" aria-label="Frecuencia">${Object.keys(LPN).map(k => `<option value="${k}"${k === l.periodo ? ' selected' : ''}>${LPN[k]}</option>`).join('')}</select></div>
   <label class="lb">Desde<input class="in" type="date" id="lni" value="${esc(l.inicio)}"></label>
@@ -3153,7 +3158,7 @@ function lineBox(key) {
   <p class="mut" id="lnx"></p><div class="row"><button class="btn" id="lnc">Cancelar</button><button class="btn pri" id="lns">Guardar</button></div></div>`;
   document.body.appendChild(m);
   let tipo = l.tipo;
-  m.querySelectorAll('[data-t]').forEach(b => b.onclick = () => { tipo = b.dataset.t; m.querySelectorAll('[data-t]').forEach(x => { x.classList.toggle('on', x === b); x.setAttribute('aria-pressed', String(x === b)); }); });
+  m.querySelectorAll('[data-t]').forEach(b => b.onclick = () => { if (b.dataset.t === tipo) return; const o = (D.lineas || []).find(x => x.p === l.p && x.tipo === b.dataset.t); m.remove(); lineBox(o ? o.id : '|' + l.p + '|' + b.dataset.t); });
   const tot = () => { const x = {veces: +m.querySelector('#lnv').value || 0, periodo: m.querySelector('#lnp').value, inicio: m.querySelector('#lni').value}, ws = dWeek(x.inicio), r = lnRate(x); m.querySelector('#lnx').textContent = `Empieza en la semana ${ws}. Equivale a ${Math.round(r * (N() - ws + 1))} veces hasta la semana ${N()}.`; };
   tot(); ['#lnv', '#lnp', '#lni'].forEach(s => m.querySelector(s).oninput = m.querySelector(s).onchange = tot); m.querySelector('#lnd').focus();
   const done = () => m.remove();

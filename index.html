@@ -1892,6 +1892,14 @@ b.lpnm{text-align:left;font-size:14px;font-weight:700;color:#15133A;white-space:
 .mid:has(.vwa)~footer.bot{display:none}
 @media screen and (max-width:860px){.stage>.mid:has(.vwa)~.bot{display:none!important}}
 @media screen and (max-width:860px){.agi>span{display:flex!important}.agi small,.agi em{display:none}.agi .ava{display:grid!important;width:28px;height:28px}.agi{padding:4px 10px 4px 4px;background:#F3F4F8}}
+
+/* v116: sin banner en Proyecto; título simple + zona de trabajo sobre fondo gris (contraste) */
+.pjwl{flex:1;min-height:0;display:flex;flex-direction:column;gap:8px;background:#E9EAF2;border-radius:22px;padding:10px 12px 12px}
+.pjh2{display:flex;align-items:center;gap:10px;padding:2px 6px;flex:none}
+.pjh2 h3{margin:0;font-size:22px;font-weight:900;color:#1E1C3D;letter-spacing:-.01em}
+.pjwl .pjc,.pjwl .pjgw{box-shadow:0 1px 2px rgba(30,28,61,.06),0 4px 14px rgba(30,28,61,.06)}
+@media screen and (max-width:860px){.pjwl{padding:8px;border-radius:16px}.pjh2 h3{font-size:19px}}
+@media print{.pjwl{background:#EEEFF5}}
 </style>
 </head>
 <body>
@@ -2659,12 +2667,7 @@ function vProyecto(w) {
   const dd = s => Math.max(0, Math.round((dIso(s) - today) / 864e5)), sB = SEM(btot, bexp), vIni = (hs.find(h => /venta de bonos/i.test(h.nombre)) || {}).fecha;
   const pill = (s, t) => `<i class="pjsm ${s}">${t}</i>`, SC = {g: '#22C55E', a: '#F59E0B', r: '#EF4444', n: '#FFD966'};
   const kpi = (vis, v, l, extra) => `<span class="pjk">${vis}<span><b>${v}</b><small>${l}</small>${extra || ''}</span></span>`;
-  const head = `<div class="pjh"><div class="pjt">${im('rocket', 38)}<div><h3 title="${esc(C.proyecto_objetivo || '')}">${esc(C.proyecto_nombre || 'Proyecto')}</h3><p>Meta ${COPc(g.goal)}${C.meta_fecha ? ' · ' + hFecha(C.meta_fecha) : ''}</p></div></div><div class="pjks">`
-    + kpi(ring(g.pct, 46, SC[bexp > 0 ? SEM(g.v, bexp * bv) : 'n'], `<i>${g.pct}%</i>`), COPc(g.v), 'recaudado', bexp > 0 ? pill(SEM(g.v, bexp * bv), 'Plan ' + COPc(bexp * bv)) : '')
-    + kpi(ring(bmeta ? btot / bmeta * 100 : 0, 46, SC[sB], im('bag', 22)), btot + '<small>/' + bmeta + '</small>', 'bonos', bexp > 0 ? pill(sB, 'Plan ' + bexp) : pill('n', vIni ? 'Desde ' + hFecha(vIni) : '—'))
-    + kpi(ring(hs.length ? okL.length / hs.length * 100 : 0, 46, late.length ? '#EF4444' : '#22C55E', im('check', 22)), okL.length + '<small>/' + hs.length + '</small>', 'tareas', late.length ? pill('r', late.length + ' atrasada' + (late.length > 1 ? 's' : '')) : pill('g', 'Al día'))
-    + (nxt ? kpi(`<span class="pjcd">${im('hourglass', 26)}</span>`, dd(dl(nxt)) + '<small> días</small>', esc(nxt.nombre), C.meta_fecha ? pill('n', 'Meta en ' + dd(C.meta_fecha) + ' d') : '') : '')
-    + `</div></div>`;
+  const head = `<div class="pjh2">${im('rocket', 34)}<h3 title="${esc(C.proyecto_objetivo || '')}">${esc(C.proyecto_nombre || 'Proyecto')}</h3></div>`;
   // alertas cortas
   const al = [], ai = (s, ic, t) => al.push(`<li class="${s}">${im(ic, 20)}<span>${t}</span></li>`);
   late.forEach(h => ai('r', 'stop', `<b>${esc(h.nombre)}</b> atrasada`));
@@ -2748,7 +2751,7 @@ function vProyecto(w) {
     return `<div class="eqw"><div class="eqc"><h5>${im('trophy', 22)}Ranking de bonos <small>${pe2 > 0 ? 'línea = plan de hoy (' + pe2 + ' por persona)' : 'meta ' + bm + ' por persona'}</small></h5><ol class="eql">${rows}</ol></div><div class="eqc"><h5>${im('bull', 22)}Carga por responsable</h5><ul class="eql ldl">${ld || ''}${sinR ? `<li class="sinr"><span class="rsn">?</span><span class="eqn"><b>Sin responsable</b><small>${sinR} tareas por asignar</small></span><span class="ldb"><i class="fu" style="flex:1">${sinR}</i></span></li>` : ''}</ul></div></div>`; })();
   const md = V.pjm || 'tab', TB = [['tab', 'Tablero', 'flag'], ['tl', 'Línea de tiempo', 'hourglass'], ['gan', 'Cronograma', 'chartup'], ['av', 'Avance', 'rocket'], ['eq', 'Equipo', 'bull']];
   const right = `<div class="pjc pjgw"><div class="pjtb" role="tablist">${TB.map(([k, t, ic]) => `<button data-pjm="${k}" role="tab" aria-selected="${md === k}" class="${md === k ? 'on' : ''}">${im(ic, 20)}${t}</button>`).join('')}</div>${md === 'av' || md === 'eq' ? '' : `<div class="pjpr">${perCtl()}</div>`}${md === 'tab' ? board : md === 'gan' ? gantt : md === 'tl' ? tlv : md === 'av' ? avance : equipo}</div>`;
-  return `${mision(hs, ST)}${head}<div class="pjb"><div class="pjl">${left}</div>${right}</div>`;
+  return `${mision(hs, ST)}<div class="pjwl">${head}<div class="pjb"><div class="pjl">${left}</div>${right}</div></div>`;
 }
 
 /* ---- v114: Agenda del entrenado (semana / día) ----

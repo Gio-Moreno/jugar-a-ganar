@@ -1705,7 +1705,44 @@ const cl = (v, a, b) => Math.max(a, Math.min(b, v));
 function toast(t) { document.querySelectorAll('.toast').forEach(e => e.remove()); const e = document.createElement('div'); e.className = 'toast'; e.setAttribute('role', 'status'); e.textContent = t; document.body.appendChild(e); setTimeout(() => e.remove(), 3600); }
 
 /* ---- modelo ---- */
-function setData(d) { D = d; IDX = {}; (d.regs || []).forEach(r => { const p = IDX[r.p] = IDX[r.p] || {}; const a = p[r.a] = p[r.a] || {}; a[r.s] = r.v; }); }
+function setData(d) { D = d; IDX = {}; (d.regs || []).forEach(r => { const p = IDX[r.p] = IDX[r.p] || {}; const a = p[r.a] = p[r.a] || {}; a[r.s] = r.v; }); applyAuto(); }
+/* ---- líneas rojas automáticas: WhatsApp → n8n → Supabase (tiempo real) ---- */
+const SB_URL = 'https://elqqvnhoqdpjjpnbsjgb.supabase.co', SB_KEY = 'sb_publishable_hrYkzwQwLntr9koamh5DCw_1LHEPJ6j';
+let AUTO = {};
+const grpCode = () => String((D && D.cfg && D.cfg.grupo) || '');
+/* el conteo automático se suma a la vista: si el staff registró más a mano, se respeta el mayor */
+function applyAuto() { if (!D) return; for (const k in AUTO) { const c = AUTO[k], p = IDX[c.part_ref] = IDX[c.part_ref] || {}, a = p[c.linea_ref] = p[c.linea_ref] || {}; if ((+c.veces || 0) > (+a[c.semana] || 0)) a[c.semana] = String(c.veces); } }
+function refreshAuto() { if (!D) return; setData(D); if (!ED) render(); }
+async function autoLoad() {
+  try {
+    const g = grpCode(); if (!g) return;
+    const r = await fetch(`${SB_URL}/rest/v1/lr_conteos?equipo=eq.${encodeURIComponent(g)}&select=linea_ref,part_ref,semana,veces,ultima`, {headers: {apikey: SB_KEY, Authorization: 'Bearer ' + SB_KEY}, cache: 'no-store'});
+    if (!r.ok) return;
+    const rows = await r.json(), nx = {};
+    (rows || []).forEach(c => { nx[c.linea_ref + '|' + c.semana] = c; });
+    AUTO = nx; refreshAuto();
+  } catch (e) {}
+}
+function autoLive() {
+  if (window.__lrLive) return; window.__lrLive = true;
+  const s = document.createElement('script');
+  s.src = 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.js';
+  s.onload = () => {
+    try {
+      const g = grpCode(), sb = window.supabase.createClient(SB_URL, SB_KEY);
+      sb.channel('lr-' + g).on('postgres_changes', {event: '*', schema: 'public', table: 'lr_conteos', filter: 'equipo=eq.' + g}, ev => {
+        const c = ev.new && ev.new.linea_ref ? ev.new : null, o = ev.old || {};
+        if (ev.eventType === 'DELETE') delete AUTO[o.linea_ref + '|' + o.semana];
+        else if (c) {
+          const k = c.linea_ref + '|' + c.semana, prev = AUTO[k]; AUTO[k] = c;
+          if (!prev || (+c.veces || 0) > (+prev.veces || 0)) { const p = (D.parts || []).find(x => x.id === c.part_ref); toast('✅ Nueva línea roja de ' + (p ? (NM[p.id] || p.nombre) : 'un entrenado')); }
+        }
+        refreshAuto();
+      }).subscribe();
+    } catch (e) {}
+  };
+  document.head.appendChild(s);
+}
 const N = () => +D.cfg.semanas || 16;
 const start = () => { const [y, m, d] = String(D.cfg.inicio || '').split('-').map(Number); return new Date(y, (m || 1) - 1, d || 1); };
 const today = () => { const t = new Date(); t.setHours(0, 0, 0, 0); return t; };
@@ -2821,6 +2858,7 @@ $('#lgo').onclick = logout; authUI(); $('#tgb').onclick = tourStart;
   } catch (e) { MCP = null; MODE = 'preview'; }
   if (!ok) ok = await live();
   if (ok) setInterval(() => { if (!document.hidden) live(); }, Math.max(30, +D.cfg.refresco_seg || 60) * 1000);
+  autoLoad(); autoLive(); setInterval(() => { if (!document.hidden) autoLoad(); }, 60000);
 })();
 }
 </script>

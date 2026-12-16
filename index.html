@@ -1911,6 +1911,20 @@ b.lpnm{text-align:left;font-size:14px;font-weight:700;color:#15133A;white-space:
 body::before{content:"";position:fixed;top:0;left:50%;width:56px;height:5px;margin-left:-28px;border-radius:0 0 6px 6px;background:#C9CBD8;z-index:14;pointer-events:none}
 @media print,screen and (max-width:860px){body::before{display:none}}
 .lnty button small{font-size:11px;font-weight:700;opacity:.7}
+/* v119: cohete de avance parcial en gráficas de Avance */
+.avrb{animation:avbob 2.2s ease-in-out infinite alternate}
+.avgw{transform-box:fill-box;transform-origin:center;animation:avglow 1.4s ease-in-out infinite alternate}
+.avgw2{transform-box:fill-box;transform-origin:center;animation:avglow 1s ease-in-out infinite alternate-reverse}
+.avrk image{filter:drop-shadow(0 0 6px rgba(255,170,60,.9)) drop-shadow(0 0 12px rgba(255,79,160,.5))}
+.avrp{font-size:11px;font-weight:900;fill:#FFD966}
+.avs.ani .avr{stroke-dasharray:1400;stroke-dashoffset:1400;animation:avdraw 2.4s .15s cubic-bezier(.45,0,.25,1) forwards}
+.avs.ani .avpt{opacity:0;animation:avfade .4s 2.4s forwards}
+@keyframes avbob{0%{transform:translate(0,1.5px) rotate(-3deg)}100%{transform:translate(3px,-3px) rotate(3deg)}}
+@keyframes avglow{0%{transform:scale(.8);opacity:.65}100%{transform:scale(1.25);opacity:1}}
+@keyframes avdraw{to{stroke-dashoffset:0}}
+@keyframes avfade{to{opacity:1}}
+@media (prefers-reduced-motion:reduce){.avrb,.avgw,.avgw2{animation:none}}
+@media print{.avrb,.avgw,.avgw2{animation:none}}
 </style>
 </head>
 <body>
@@ -2669,6 +2683,7 @@ function mision(hs, ST) {
   return `<div class="msn"><div class="msh">${im('trophy', 40)}<div><b>Misión ${esc(C.proyecto_nombre || '')}</b><small>Nivel ${Math.min(n, nOk + 1)} de ${n}</small><span class="mst">${[0, 1, 2, 3, 4].map(k => im(k < stars ? 'gstar' : 'star', 16, k >= stars)).join('')}</span></div></div><div class="msr"><div class="msin"><div class="mtk" style="left:${fx(0)}%;right:${100 - fx(n - 1)}%"><i style="width:${cl((fill - fx(0)) / Math.max(1, fx(n - 1) - fx(0)) * 100, 0, 100)}%"></i></div>${nodes}</div></div></div>`;
 }
 
+const AVR = {};
 function vProyecto(w) {
   const C = D.cfg || {}, td = isoToday(), today = dIso(td);
   const din = D.acts.find(a => a.tipo === 'dinero'), g = din ? G(din, w) : {v: 0, goal: 0, pct: 0}, ps = active(), bm = BM(), bv = BV(), btot = ps.reduce((t, p) => t + bonosOf(p.id, w), 0), bmeta = ps.length * bm, bexp = Math.round(bonoPlan(td) * ps.length);
@@ -2746,7 +2761,11 @@ function vProyecto(w) {
       const mk = (marks || []).map(m => `<g><image href="${IMG.star}" x="${X(dIso(m.d)) - 8}" y="${Y(m.v) - 8}" width="16" height="16"/><title>${hFecha(m.d)}: meta ${fmt(m.v)}</title></g>`).join('');
       const MN2 = ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sep', 'oct', 'nov', 'dic'], xt = []; for (let d = new Date(x0); d <= x1; d = new Date(d.getFullYear(), d.getMonth(), d.getDate() + 7)) xt.push(`<text x="${X(d)}" y="${Hh - 8}" text-anchor="middle" class="avy">${d.getDate()} ${MN2[d.getMonth()]}</text>`);
       const tX = X(today), st = SEM(last ? last.v : 0, plv);
-      return `<div class="avc"><div class="avh"><b>${ttl}</b><span class="avlg"><i class="r"></i>Real <i class="p"></i>Plan</span></div><svg viewBox="0 0 ${W} ${Hh}" class="avs" role="img" aria-label="${ttl}: real ${fmt(last ? last.v : 0)}, plan hoy ${fmt(plv)}">${grid}${xt.join('')}<polyline points="${pl.join(' ')}" class="avp"/>${mk}${today >= x0 && today <= x1 ? `<line x1="${tX}" x2="${tX}" y1="${P.t}" y2="${Hh - P.b}" class="avt"/><text x="${tX}" y="${P.t - 4}" text-anchor="middle" class="avtl">Hoy</text>` : ''}${rp.length ? `<polyline points="${rp.map(q => X(q.d).toFixed(1) + ',' + Y(q.v).toFixed(1)).join(' ')}" class="avr"/>${rp.map(q => `<g class="avpt"><circle cx="${X(q.d)}" cy="${Y(q.v)}" r="10" fill="transparent"/><circle cx="${X(q.d)}" cy="${Y(q.v)}" r="4.5"/><title>${hFecha(toIso(q.d))}: ${fmt(q.v)}</title></g>`).join('')}` : ''}</svg>
+      // v119: cohete del avance parcial: recorre la línea real al cargar y queda flotando en el punto actual
+      const rpts = [[X(x0), Y(0)]].concat(rp.map(q => [X(q.d), Y(q.v)])), rEnd = rpts[rpts.length - 1], rd = 'M' + rpts.map(q => q[0].toFixed(1) + ',' + q[1].toFixed(1)).join(' L'), anim = !AVR[ttl] && rpts.length > 1 && !matchMedia('(prefers-reduced-motion: reduce)').matches; AVR[ttl] = 1;
+      const rpct = goal ? Math.round((last ? last.v : 0) / goal * 100) : 0;
+      const rocket = `<g class="avrk"${anim ? '' : ` transform="translate(${rEnd[0].toFixed(1)},${rEnd[1].toFixed(1)})"`}>${anim ? `<animateMotion dur="2.4s" begin="0.15s" fill="freeze" calcMode="spline" keyTimes="0;1" keySplines=".45 0 .25 1" path="${rd}"/>` : ''}<g class="avrb"><circle r="20" fill="url(#avgl)" class="avgw"/><circle r="11" fill="#FFF3C4" opacity=".55" class="avgw2"/><image href="${IMG.rocket}" x="-15" y="-17" width="30" height="30"/><g transform="translate(0,-30)"><rect x="-21" y="-12" width="42" height="20" rx="10" fill="#1E1C3D"/><text y="3" text-anchor="middle" class="avrp">${rpct}%</text></g></g></g>`;
+      return `<div class="avc"><div class="avh"><b>${ttl}</b><span class="avlg"><i class="r"></i>Real <i class="p"></i>Plan</span></div><svg viewBox="0 0 ${W} ${Hh}" class="avs${anim ? ' ani' : ''}" role="img" aria-label="${ttl}: real ${fmt(last ? last.v : 0)}, plan hoy ${fmt(plv)}" style="overflow:visible"><defs><radialGradient id="avgl"><stop offset="0" stop-color="#FFD966" stop-opacity=".95"/><stop offset=".45" stop-color="#FF8A3D" stop-opacity=".55"/><stop offset="1" stop-color="#FF4FA0" stop-opacity="0"/></radialGradient></defs>${grid}${xt.join('')}<polyline points="${pl.join(' ')}" class="avp"/>${mk}${today >= x0 && today <= x1 ? `<line x1="${tX}" x2="${tX}" y1="${P.t}" y2="${Hh - P.b}" class="avt"/><text x="${tX}" y="${P.t - 4}" text-anchor="middle" class="avtl">Hoy</text>` : ''}${rp.length ? `<polyline points="${rp.map(q => X(q.d).toFixed(1) + ',' + Y(q.v).toFixed(1)).join(' ')}" class="avr"/>${rp.map(q => `<g class="avpt"><circle cx="${X(q.d)}" cy="${Y(q.v)}" r="10" fill="transparent"/><circle cx="${X(q.d)}" cy="${Y(q.v)}" r="4.5"/><title>${hFecha(toIso(q.d))}: ${fmt(q.v)}</title></g>`).join('')}` : ''}${rocket}</svg>
         <div class="avk"><span class="pjsm ${st}">${st === 'g' ? '✓ Al plan' : st === 'n' ? 'Aún sin plan' : 'Bajo el plan'}</span><span>Real <b>${fmt(last ? last.v : 0)}</b></span><span>Plan hoy <b>${fmt(plv)}</b></span><span>Meta <b>${fmt(goal)}</b></span></div></div>`; };
     const bPlan = t => Math.round(bonoPlan(t) * n), bReal = s => allAct().reduce((t, p) => t + bonosOf(p.id, s), 0);
     const gl = g.goal || 1, bf = C.bono_fin || td, mPlan = t => t <= bf ? bPlan(t) * bv : (() => { const a = bmeta * bv, f = (dIso(t) - dIso(bf)) / Math.max(1, dIso(C.meta_fecha || bf) - dIso(bf)); return a + (gl - a) * cl(f, 0, 1); })();

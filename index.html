@@ -2053,6 +2053,8 @@ div.evc{cursor:default}a.evc:hover{transform:translateY(-2px);box-shadow:0 2px 4
 .acr2 .acst{font-size:11px;padding:2px 8px}
 .acr2 .acbt button{width:26px;height:26px;font-size:13px}
 @media (max-width:860px){.acr2{grid-template-columns:70px 1fr 60px}.acr2>span:nth-child(2),.acr2>span:nth-child(4),.acr2>span:nth-child(5),.acr2>span:nth-child(6),.acr2>span:nth-child(7){display:none}}
+.agi.agac{width:auto;box-sizing:border-box;display:flex}.agi.agac em{margin-left:auto}
+.agi.agac{width:100%;box-sizing:border-box}
 </style>
 </head>
 <body>
@@ -3271,12 +3273,12 @@ const MES = ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'ag
 const hHora = t => { const m = String(t || '').match(/^(\d{1,2}):(\d\d)/); if (!m) return ''; let h = +m[1]; const ap = h >= 12 ? 'p. m.' : 'a. m.'; h = h % 12 || 12; return `${h}:${m[2]} ${ap}`; };
 function vActs() {
   const td = isoToday(), all = (D.hitos || []).slice().sort((a, b) => (a.fecha || '9999').localeCompare(b.fecha || '9999') || (+a.orden || 0) - (+b.orden || 0));
-  const per = V.acp || 'prox', cf = V.acc || '';
+  const per = V.acp || 'todas', cf = V.acc || '';
   const inPer = h => per === 'todas' ? true : per === 'pas' ? !!h.fecha && (h.fin || h.fecha) < td : !h.fecha || (h.fin || h.fecha) >= td;
   const base = all.filter(inPer), hs = base.filter(h => !cf || hCat(h) === cf);
   const cnt = k => base.filter(h => hCat(h) === k).length;
   const chips = `<span class="acch"><button data-acc="" class="${cf ? '' : 'on'}">Todas <small>${base.length}</small></button>${Object.keys(HCAT).filter(k => cnt(k)).map(k => `<button data-acc="${k}" class="c-${k}${cf === k ? ' on' : ''}">${im(HCAT[k][1], 18)}${HCAT[k][0]} <small>${cnt(k)}</small></button>`).join('')}</span>`;
-  const perT = `<span class="pjmt"><button data-acp="prox" class="${per === 'prox' ? 'on' : ''}">Próximas</button><button data-acp="pas" class="${per === 'pas' ? 'on' : ''}">Pasadas</button><button data-acp="todas" class="${per === 'todas' ? 'on' : ''}">Todas</button></span>`;
+  const perT = `<span class="pjmt"><button data-acp="todas" class="${per === 'todas' ? 'on' : ''}">Todas</button><button data-acp="prox" class="${per === 'prox' ? 'on' : ''}">Próximas</button><button data-acp="pas" class="${per === 'pas' ? 'on' : ''}">Pasadas</button></span>`;
   const SLb = {ok: 'Hecha', late: 'Atrasada', now: 'En curso', fu: 'Pendiente'};
   let last = '', body = '';
   (per === 'pas' ? hs.slice().reverse() : hs).forEach(h => {

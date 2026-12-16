@@ -2030,6 +2030,29 @@ div.evc{cursor:default}a.evc:hover{transform:translateY(-2px);box-shadow:0 2px 4
 .acempty{padding:30px;text-align:center}
 @media (max-width:860px){.aci{grid-template-columns:48px 1fr auto;gap:10px}.aci .acic,.aci .acr{display:none}.aci .acst{grid-column:2}.aci .acbt{grid-column:3;grid-row:1}}
 .hitmc{max-height:92vh;overflow:auto}.hitmc .in{color:#15133A}
+/* v138: actividades compactas + sección propia sobre Entrenados */
+.agsec{margin:0 0 10px;padding-bottom:10px;border-bottom:1px solid #ECEDF3}
+.agi.agac{width:100%}.acav{display:grid;place-items:center;background:#EEEDFF;border-radius:50%}
+.actt{display:inline-flex;align-items:center;gap:8px;font:800 16px system-ui;color:#15133A}.actt .stk{width:22px;height:22px}
+.acl{gap:0;background:#fff;border-radius:14px;padding:4px 0 10px;box-shadow:0 2px 8px rgba(30,28,61,.07)}
+.acm{margin:0;padding:12px 14px 4px;font:800 11px system-ui;letter-spacing:.08em;text-transform:uppercase;color:#4A43AA}
+.acr2{display:grid;grid-template-columns:92px 64px minmax(180px,1fr) 84px 130px 96px 86px 64px;align-items:center;gap:10px;padding:5px 14px;border-bottom:1px solid #F1F2F6;font:500 13px system-ui;color:#2A2850;min-height:38px}
+.acr2:hover{background:#FAFAFD}
+.acr2.hoy{background:#FFFBEB}
+.acr2.st-ok{color:#9CA3AF}.acr2.st-ok .acnm b{text-decoration:line-through;color:#9CA3AF}
+.ach2{position:sticky;top:0;z-index:1;background:#fff;font:700 11px system-ui;color:#8A89A3;text-transform:uppercase;letter-spacing:.04em;min-height:30px;border-bottom:1px solid #E5E7EF}
+.acf b{font-weight:700;color:#15133A}.acf small{display:block;font-size:11px;color:#8A89A3}
+.ach{color:#55546E;white-space:nowrap}
+.acnm{display:flex;align-items:center;gap:8px;min-width:0}.acnm .stk{width:20px;height:20px;flex:none}
+.acnm b{font-weight:600;color:#15133A;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;flex:none;max-width:60%}
+.acnm small{color:#8A89A3;font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+.acr2 i{font-style:normal}
+.acr2 .acct{font-size:11px;padding:2px 8px}
+.aclu{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:#55546E}.aclu a{color:#4A43AA;font-weight:700}
+.acrs{display:flex;align-items:center}.acrs .rsa,.acrs .rsn{transform:scale(.82);margin-right:-6px}.acrs .rsall{font-size:12px}
+.acr2 .acst{font-size:11px;padding:2px 8px}
+.acr2 .acbt button{width:26px;height:26px;font-size:13px}
+@media (max-width:860px){.acr2{grid-template-columns:70px 1fr 60px}.acr2>span:nth-child(2),.acr2>span:nth-child(4),.acr2>span:nth-child(5),.acr2>span:nth-child(6),.acr2>span:nth-child(7){display:none}}
 </style>
 </head>
 <body>
@@ -3031,17 +3054,19 @@ async function agendaPng(svg, name, share) {
 const agName = A => `${A.grupo}_${String(A.persona.nombre).replace(/\s+/g, '-')}_${A.modo === 'dia' ? A.desde : 'semana-' + A.semana}.png`;
 function vAgenda(w) {
   const ps = active().slice().sort((a, b) => String(NM[a.id]).localeCompare(NM[b.id])); if (!ps.length) return '<p class="mut">No hay entrenados.</p>';
-  if (V.agm === 'lr') return vLRimg();
-  if (V.agm === 'act') return vActs();
-  if (!V.ag || (V.ag !== '_equipo' && !ps.some(p => p.id === V.ag))) V.ag = '_equipo'; const md = V.agm || 'sem', f = V.agd || isoToday();
+  if (V.agm === 'act') { V.agm = 'sem'; V.ag = '_act'; }
+  if (V.agm === 'lr' && V.ag !== '_act') return vLRimg();
+  if (!V.ag || (V.ag !== '_equipo' && V.ag !== '_act' && !ps.some(p => p.id === V.ag))) V.ag = '_equipo'; const md = V.agm || 'sem', f = V.agd || isoToday();
   const s = dWeek(f), w0 = start(), d0 = new Date(w0.getFullYear(), w0.getMonth(), w0.getDate() + (s - 1) * 7);
   const days = Array.from({length: 7}, (_, i) => toIso(new Date(d0.getFullYear(), d0.getMonth(), d0.getDate() + i)));
-  const A = agData(V.ag, md === 'dia' ? 'dia' : 'semana', f), svg = agendaSvg(A);
+  const isAct = V.ag === '_act', svg = isAct ? '' : agendaSvg(agData(V.ag, md === 'dia' ? 'dia' : 'semana', f));
   const cnt = p => { const a = agendaData(p.id, md === 'dia' ? 'dia' : 'semana', f); return a.secciones.find(x => x.id === 'lineas_rojas').items.length + a.secciones.find(x => x.id === 'tus_tareas').items.length; };
   const eqb = `<button class="agi age${V.ag === '_equipo' ? ' on' : ''}" data-ag="_equipo"><img class="ava" src="${LOGO64}" alt=""><span><b>Equipo ${esc(D.cfg.grupo || '')}</b><small>Visión de equipo</small></span><em>${agSemana(f).foco.length}</em></button>`;
   const list = ps.map(p => `<button class="agi${p.id === V.ag ? ' on' : ''}" data-ag="${esc(p.id)}">${avatar(p)}<span><b>${esc(NM[p.id])}</b><small>${esc(p.equipo || '')}</small></span><em>${cnt(p)}</em></button>`).join('');
   const share = typeof navigator !== 'undefined' && !!navigator.canShare;
-  return `<div class="agw"><div class="agl"><h4>${im('bull', 22)}Entrenados <small>${ps.length}</small></h4>${eqb}<div class="ags">${list}</div></div>
+  const left = `<div class="agl">${agActBtn()}<h4>${im('bull', 22)}Entrenados <small>${ps.length}</small></h4>${eqb}<div class="ags">${list}</div></div>`;
+  if (isAct) return `<div class="agw">${left}<div class="agc">${vActs()}</div></div>`;
+  return `<div class="agw">${left}
   <div class="agc"><div class="agbar">${agModeTog(md === 'dia' ? 'dia' : 'sem')}
   <span class="ppn"><button data-agw="-7" aria-label="Semana anterior">‹</button><em>Semana ${s} · ${hFecha(days[0])} – ${hFecha(days[6])}</em><button data-agw="7" aria-label="Semana siguiente">›</button></span>
   ${md === 'dia' ? `<span class="agds">${days.map(d => `<button data-agd="${d}" class="${d === f ? 'on' : ''}${d === isoToday() ? ' hoy' : ''}"><small>${DIAS[dIso(d).getDay()].slice(0, 3)}</small><b>${dIso(d).getDate()}</b></button>`).join('')}</span>` : ''}
@@ -3210,11 +3235,13 @@ function vLRimg() {
   const list = ps.map(p => { const f = fP(p.id), n = lrImgLines(p.id).length; return `<button class="agi${p.id === V.li ? ' on' : ''}" data-li="${esc(p.id)}">${avatar(p)}<span><b>${esc(NM[p.id])}</b><small>${n ? n + (n === 1 ? ' línea' : ' líneas') : 'Sin líneas'}</small></span>${f ? `<em class="lif" title="Faltan nombres">!</em>` : `<em>${n}</em>`}</button>`; }).join('');
   const fl = fP(V.li);
   const warn = falta.length ? `<div class="liw">${im('bell', 30)}<span><b>Faltan ${falta.length} ${falta.length === 1 ? 'nombre' : 'nombres'} de línea.</b> Cada línea necesita un nombre simple, de pocas palabras (ej: "Logro del día"). Es lo que escriben en el grupo: "LR - nombre".</span><button class="btn pri" data-linm="1">Poner nombres</button></div>` : '';
-  return `${warn}<div class="agw"><div class="agl"><h4>${im('bull', 22)}Entrenados <small>${ps.length}</small></h4><div class="ags">${list}</div></div>
+  return `${warn}<div class="agw"><div class="agl">${agActBtn()}<h4>${im('bull', 22)}Entrenados <small>${ps.length}</small></h4><div class="ags">${list}</div></div>
   <div class="agc"><div class="agbar">${agModeTog('lr')}<span class="agact">${fl ? `<button class="btn pri" data-linm="1">Poner nombres</button>` : `<button class="btn pri" data-lidl="1">${im('check', 18)}Descargar imagen</button>`}<button class="btn" data-liall="1"${falta.length ? ' disabled title="Primero ponle nombre a todas las líneas"' : ''}>Descargar todas (${ps.length})</button></span></div>
   <div class="agp">${lrImgSvg(V.li)}</div></div></div>`;
 }
-const agModeTog = md => `<span class="pjmt"><button data-agm="sem" class="${md === 'sem' ? 'on' : ''}">Semana</button><button data-agm="dia" class="${md === 'dia' ? 'on' : ''}">Día</button><button data-agm="act" class="${md === 'act' ? 'on' : ''}">Actividades</button><button data-agm="lr" class="${md === 'lr' ? 'on' : ''}">Líneas rojas</button></span>`;
+const agActBtn = () => { const td = isoToday(), n = (D.hitos || []).filter(h => h.fecha && (h.fin || h.fecha) >= td && String(h.estado).toLowerCase() !== 'hecho').length;
+  return `<div class="agsec"><button class="agi agac${V.ag === '_act' ? ' on' : ''}" data-ag="_act"><span class="ava acav">${im('flag', 26)}</span><span><b>Actividades del equipo</b><small>Calendario, mentorías y proyecto</small></span><em>${n}</em></button></div>`; };
+const agModeTog = md => `<span class="pjmt"><button data-agm="sem" class="${md === 'sem' ? 'on' : ''}">Semana</button><button data-agm="dia" class="${md === 'dia' ? 'on' : ''}">Día</button><button data-agm="lr" class="${md === 'lr' ? 'on' : ''}">Líneas rojas</button></span>`;
 /* poner nombre a todas las líneas que no tienen, en una sola ventana */
 function lrNameBox() {
   const ls = lrSinNombre(); if (!ls.length) return toast('Todas las líneas tienen nombre ✓');
@@ -3230,7 +3257,7 @@ function lrNameBox() {
 }
 document.addEventListener('click', e => {
   const b = e.target.closest('[data-li],[data-lidl],[data-liall],[data-linm]'); if (!b) return; e.preventDefault(); e.stopPropagation();
-  if (b.dataset.li) { V.li = b.dataset.li; render(); return; }
+  if (b.dataset.li) { V.li = b.dataset.li; if (V.ag === '_act') V.ag = '_equipo'; render(); return; }
   if (b.dataset.linm) { auth().then(ok => ok && lrNameBox()); return; }
   if (b.dataset.lidl) { agendaPng(lrImgSvg(V.li), lrImgName(V.li), false).catch(() => toast('No se pudo crear la imagen')); return; }
   if (b.dataset.liall) { if (lrSinNombre().length) return toast('Primero ponle nombre a todas las líneas'); (async () => { const ps = active(); toast(`Descargando ${ps.length} imágenes…`); for (const p of ps) { await agendaPng(lrImgSvg(p.id), lrImgName(p.id), false); await new Promise(r => setTimeout(r, 450)); } })(); }
@@ -3254,16 +3281,14 @@ function vActs() {
   let last = '', body = '';
   (per === 'pas' ? hs.slice().reverse() : hs).forEach(h => {
     const d = h.fecha ? dIso(h.fecha) : null, mk = d ? MES[d.getMonth()] + ' ' + d.getFullYear() : 'Sin fecha';
-    if (mk !== last) { body += `<h5 class="acm">${mk.charAt(0).toUpperCase() + mk.slice(1)}</h5>`; last = mk; }
-    const c = hCat(h), st = hSt(h), dd = d ? `<b>${d.getDate()}</b><small>${DIAS[d.getDay()].slice(0, 3)}</small>` : '<b>—</b>';
-    const rango = h.fin && h.fin !== h.fecha ? `Hasta el ${DIAS[dIso(h.fin).getDay()]} ${hFecha(h.fin)}` : '';
-    const meta = [hHora(h.hora), rango, h.lugar ? (/^https?:/i.test(h.lugar) ? 'Enlace de conexión' : h.lugar) : ''].filter(Boolean);
-    body += `<article class="aci st-${st}${h.fecha === td || (h.fecha <= td && (h.fin || '') >= td) ? ' hoy' : ''}"><div class="acd">${dd}</div><span class="acic">${im(h.icono || HCAT[c][1], 34)}</span>
-    <div class="acb"><div class="act1"><b>${esc(h.nombre)}</b><span class="acct c-${c}">${HCAT[c][0]}</span></div>${meta.length ? `<div class="acmeta">${meta.map(x => `<span>${esc(x)}</span>`).join('')}${h.lugar && /^https?:/i.test(h.lugar) ? `<a href="${esc(h.lugar)}" target="_blank" rel="noopener">Abrir</a>` : ''}</div>` : ''}${h.nota ? `<p class="acn">${esc(h.nota)}</p>` : ''}</div>
-    <div class="acr">${respAv(h.responsable, 4)}</div><span class="acst ${st}">${SLb[st]}</span>
-    <span class="acbt"><button class="acok${st === 'ok' ? ' on' : ''}" data-acok="${esc(h.id)}" title="${st === 'ok' ? 'Marcar como pendiente' : 'Marcar como hecha'}" aria-label="${st === 'ok' ? 'Marcar como pendiente' : 'Marcar como hecha'}">✓</button><button class="aced" data-hi="${esc(h.id)}" title="Editar" aria-label="Editar ${esc(h.nombre)}"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4L19 9l-4-4L4 16z"/></svg></button></span></article>`; });
+    if (mk !== last) { body += `<div class="acm">${mk.charAt(0).toUpperCase() + mk.slice(1)}</div>`; last = mk; }
+    const c = hCat(h), st = hSt(h), f2 = h.fin && h.fin !== h.fecha ? dIso(h.fin) : null;
+    const fe = d ? `<b>${DIAS[d.getDay()].slice(0, 3)} ${d.getDate()}</b>${f2 ? `<small>→ ${f2.getDate()} ${MES[f2.getMonth()].slice(0, 3)}</small>` : ''}` : '<b>—</b>';
+    const lu = h.lugar ? (/^https?:/i.test(h.lugar) ? `<a href="${esc(h.lugar)}" target="_blank" rel="noopener">Enlace</a>` : esc(h.lugar)) : '';
+    const hoy = d && h.fecha <= td && (h.fin || h.fecha) >= td;
+    body += `<div class="acr2 st-${st}${hoy ? ' hoy' : ''}"${h.nota ? ` title="${esc(h.nota)}"` : ''}><span class="acf">${fe}</span><span class="ach">${hHora(h.hora)}</span><span class="acnm">${im(h.icono || HCAT[c][1], 20)}<b>${esc(h.nombre)}</b>${h.nota ? `<small>${esc(h.nota)}</small>` : ''}</span><span><i class="acct c-${c}">${HCAT[c][0]}</i></span><span class="aclu">${lu}</span><span class="acrs">${respAv(h.responsable, 3)}</span><span><i class="acst ${st}">${SLb[st]}</i></span><span class="acbt"><button class="acok${st === 'ok' ? ' on' : ''}" data-acok="${esc(h.id)}" title="${st === 'ok' ? 'Marcar como pendiente' : 'Marcar como hecha'}" aria-label="${st === 'ok' ? 'Marcar como pendiente' : 'Marcar como hecha'}">✓</button><button class="aced" data-hi="${esc(h.id)}" title="Editar o borrar" aria-label="Editar ${esc(h.nombre)}"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4L19 9l-4-4L4 16z"/></svg></button></span></div>`; });
   if (!hs.length) body = `<p class="mut acempty">No hay actividades ${per === 'pas' ? 'pasadas' : per === 'prox' ? 'próximas' : ''}${cf ? ' de tipo ' + HCAT[cf][0].toLowerCase() : ''}.</p>`;
-  return `<div class="acw"><div class="agbar">${agModeTog('act')}${perT}<span class="agact"><button class="btn pri" data-hi="new">+ Nueva actividad</button></span></div>${chips}<div class="acl">${body}</div></div>`;
+  return `<div class="acw"><div class="agbar"><b class="actt">${im('flag', 22)}Actividades del equipo</b>${perT}<span class="agact"><button class="btn pri" data-hi="new">+ Nueva actividad</button></span></div>${chips}<div class="acl"><div class="acr2 ach2"><span>Fecha</span><span>Hora</span><span>Actividad</span><span>Tipo</span><span>Lugar</span><span>Responsables</span><span>Estado</span><span></span></div>${body}</div></div>`;
 }
 document.addEventListener('click', e => {
   const b = e.target.closest('[data-acc],[data-acp],[data-acok]'); if (!b) return; e.preventDefault(); e.stopPropagation();

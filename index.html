@@ -2896,7 +2896,7 @@ function agendaSvg(A) {
   <circle cx="92" cy="76" r="34" fill="#fff"/><image href="${LOGO64}" x="62" y="46" width="60" height="60" clip-path="url(#aglg)"/>${T(140, 74, 24, 900, '#FFD966', `${A.grupo} · ${D.cfg.titulo || 'JUGAR A GANAR'}`)}${T(140, 104, 20, 600, '#C9C6F2', D.cfg.lema ? '«' + D.cfg.lema + '»' : '')}
   ${T(60, 178, 56, 900, '#fff', A.tipo === 'equipo' ? 'Equipo ' + A.grupo : 'Hola, ' + A.persona.nombre)}${T(60, 230, 32, 700, '#FFD966', (A.tipo === 'equipo' ? (A.modo === 'dia' ? 'Nuestro día · ' : 'Nuestra semana · ') : A.modo === 'dia' ? 'Tu día · ' : 'Tu semana · ') + sub)}
   <circle cx="900" cy="160" r="102" fill="url(#agrg)"/><circle cx="900" cy="160" r="94" fill="#fff"/>${A.tipo === 'equipo' ? `<image href="${LOGO64}" x="808" y="68" width="184" height="184" clip-path="url(#agph)" preserveAspectRatio="xMidYMid slice"/>` : /^data:image\//.test(ph) ? `<image href="${ph}" x="808" y="68" width="184" height="184" clip-path="url(#agph)" preserveAspectRatio="xMidYMid slice"/>` : `<circle cx="900" cy="160" r="92" fill="#4A43AA"/>${T(900, 182, 64, 900, '#fff', ini, 'middle')}`}
-  ${o}<image href="${LOGO}" x="${W / 2 - 330}" y="${H - 82}" width="44" height="44"/>${T(W / 2 + 22, H - 50, 24, 700, '#8A89A3', 'Envía tu evidencia al grupo · ' + A.grupo + ' Jugar a Ganar', 'middle')}</svg>`;
+  ${o}<image href="${LOGO}" x="${W / 2 - 330}" y="${H - 82}" width="44" height="44"/>${T(W / 2 + 22, H - 50, 24, 700, '#8A89A3', (A.tipo === 'equipo' ? '¡Vamos, equipo! Juntos jugamos a ganar · ' + A.grupo : 'Envía tu evidencia al grupo · ' + A.grupo + ' Jugar a Ganar'), 'middle')}</svg>`;
 }
 async function agendaPng(svg, name, share) {
   const W = +svg.match(/width="(\d+)"/)[1], H = +svg.match(/height="(\d+)"/)[1], img = new Image();

@@ -2073,6 +2073,20 @@ div.evc{cursor:default}a.evc:hover{transform:translateY(-2px);box-shadow:0 2px 4
 .tml .tmag,.msh .tmag{color:#fff!important;background:#1E1C3D!important}.tml .tmag:hover,.msh .tmag:hover{background:#4A43AA!important}
 .tmag svg{flex:none}
 .tml .tzs select{background:#F1F2F8!important;color:#2A2850!important}.msh .tmag{font-size:12px!important;padding:6px 12px!important}
+/* v142: encabezado de la ruta con el mismo lenguaje de los nodos */
+.tmh{gap:12px}
+.tmrg{position:relative;width:52px;height:52px;flex:none;display:grid;place-items:center}
+.tmrg svg{position:absolute;inset:0;width:52px;height:52px}
+.tmrg .stk{position:relative;width:28px;height:28px}
+.tmh .tmhx{display:flex!important;flex-direction:column!important;gap:3px;align-items:flex-start}
+.tmh .tmhx b{font:800 16px system-ui;color:#1E1C3D;letter-spacing:.2px}
+.tmh .tmsub{display:flex!important;flex-direction:row!important;align-items:center;gap:6px;white-space:nowrap}
+.tmsub em{font:700 12px system-ui;font-style:normal;color:#9A6400}
+.tmsub i{font-style:normal;color:#C4C5D3}
+.tml .tzs select{background:transparent!important;color:#4A43AA!important;padding:0 14px 0 0!important;font:700 12px system-ui!important;border-radius:0!important}
+.tml .tzs::after{right:1px;width:5px;height:5px;border-width:0 2px 2px 0}
+.tml .tzs select:hover{text-decoration:underline}
+.tml .tzs select{field-sizing:content;width:auto!important;min-width:0!important}
 </style>
 </head>
 <body>
@@ -2742,7 +2756,7 @@ function tline(w) {
   const xOf = h => span && dD(h.fecha) ? fx(dD(h.fecha)) : xOf0(h.orden);
   const mids = hs.filter(h => h.tipo === 'intermedia').map(h => `<button class="tmi${SC(h)}${outW(h) ? ' tmout' : ''}" style="left:${xOf(h)}%;--d:${PD(xOf(h))}s" data-hi="${esc(h.id)}" title="${esc(h.nombre)}${h.fecha ? ' · ' + hFecha(h.fecha) : ''}" aria-label="${esc(h.nombre)}">${im(h.icono || 'flag', 20)}</button><span class="tmil${SC(h)}${outW(h) ? ' tmout' : ''} ${(() => { const x = xOf(h), ns = hs.filter(k => k.tipo !== 'intermedia').map(xOf).sort((a, b) => Math.abs(a - x) - Math.abs(b - x)); return ns.length && ns[0] > x ? 'tmL' : 'tmR'; })()}" style="left:${xOf(h)}%" aria-hidden="true">${esc(h.nombre)}</span>`).join('');
   const nd = bl ? 0 : P.filter(hDone).length;
-  return `<div class="tml"><div class="tmh">${im('flag', 34)}<div class="tmhx"><div class="tmht"><b>Ruta del programa</b><span class="tmcnt" title="Etapas cumplidas">${bl ? '__/' + n : nd + '/' + n}</span></div>${bl ? '' : `<div class="tmhc">${tzSel()}</div>`}</div></div><div class="tmr"><div class="tmin"><div class="tmt"><i style="width:${fill}%"></i></div>${pulse}${mids}${nodes}${mk}</div></div></div>`;
+  return `<div class="tml"><div class="tmh"><span class="tmrg" title="${bl ? '' : nd + ' de ' + n + ' etapas cumplidas'}"><svg viewBox="0 0 52 52"><circle cx="26" cy="26" r="23" fill="#fff" stroke="#E4E5EE" stroke-width="4"/>${bl ? '' : `<circle cx="26" cy="26" r="23" fill="none" stroke="#F4B300" stroke-width="4" stroke-linecap="round" stroke-dasharray="${(2 * Math.PI * 23 * nd / Math.max(1, n)).toFixed(1)} 999" transform="rotate(-90 26 26)"/>`}</svg>${im('flag', 28)}</span><div class="tmhx"><b>Ruta del programa</b><span class="tmsub"><em>${bl ? '___ de ' + n : nd + ' de ' + n} etapas</em>${bl ? '' : '<i>·</i>' + tzSel()}</span></div></div><div class="tmr"><div class="tmin"><div class="tmt"><i style="width:${fill}%"></i></div>${pulse}${mids}${nodes}${mk}</div></div></div>`;
 }
 
 /* baterías de líneas rojas (tarjeta Principal); cols = columnas, se ajusta en fit() con lrFit */

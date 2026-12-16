@@ -2017,6 +2017,17 @@ let AUTO = {};
 const grpCode = () => String((D && D.cfg && D.cfg.grupo) || '');
 /* el conteo automático se suma a la vista: si el staff registró más a mano, se respeta el mayor */
 function applyAuto() { if (!D) return; for (const k in AUTO) { const c = AUTO[k], p = IDX[c.part_ref] = IDX[c.part_ref] || {}, a = p[c.linea_ref] = p[c.linea_ref] || {}; if ((+c.veces || 0) > (+a[c.semana] || 0)) a[c.semana] = String(c.veces); } }
+const lrAutoN = (lid, w) => +((AUTO[lid + '|' + w] || {}).veces) || 0;
+const lrManual = (pid, lid, w) => { const r = (D.regs || []).filter(x => x.p === pid && x.a === lid && +x.s === w).pop(); return r ? +r.v || 0 : 0; };
+async function lrDescontar(l, w, n) {
+  if (!(await auth())) return;
+  try {
+    const j = await evPost({accion: 'descontar', linea: l.id, semana: w}), k = l.id + '|' + w, v = +j.veces || 0;
+    if (v > 0) AUTO[k] = Object.assign({}, AUTO[k], {veces: v}); else delete AUTO[k];
+    if (lrManual(l.p, l.id, w) > n) await save(l.p, {[l.id]: n}, w); else { refreshAuto(); render(); }
+    toast('Evidencia descontada ✓'); if (typeof evReload === 'function') evReload();
+  } catch (e) { if (e.pin) return evPinFail(); toast(/Failed to fetch|NetworkError|Load failed/i.test(e.message || '') ? 'Esta evidencia llegó por WhatsApp: para descontarla abre el tablero desde gio-moreno.github.io/jugar-a-ganar' : 'No se pudo descontar: ' + e.message); }
+}
 function refreshAuto() { if (!D) return; setData(D); if (!ED) render(); }
 async function autoLoad() {
   try {
@@ -3113,7 +3124,7 @@ function render() {
   document.querySelectorAll('[data-lrv]').forEach(b => b.onclick = () => { V.lrv = b.dataset.lrv; render(); });
   document.querySelectorAll('[data-lne]').forEach(b => b.onclick = () => auth().then(ok => ok && lineBox(b.dataset.lne)));
   document.querySelectorAll('[data-bn]').forEach(b => b.onclick = e => { e.stopPropagation(); const [pid, dd] = b.dataset.bn.split('|'), w = curW(), c = +val(pid, 'bonos', w) || 0, n = Math.max(0, c + +dd); if (n === c) return; save(pid, {bonos: n}, w); });
-  document.querySelectorAll('[data-lc]').forEach(b => b.onclick = () => { const [lid, dd] = b.dataset.lc.split('|'), l = (D.lineas || []).find(x => x.id === lid); if (!l) return; const w = curW(), n = Math.max(0, (+val(l.p, lid, w) || 0) + +dd); if (n === (+val(l.p, lid, w) || 0)) return; save(l.p, {[lid]: n}, w); });
+  document.querySelectorAll('[data-lc]').forEach(b => b.onclick = () => { const [lid, dd] = b.dataset.lc.split('|'), l = (D.lineas || []).find(x => x.id === lid); if (!l) return; const w = curW(), n = Math.max(0, (+val(l.p, lid, w) || 0) + +dd); if (n === (+val(l.p, lid, w) || 0)) return; if (+dd < 0 && lrAutoN(lid, w) > n) return lrDescontar(l, w, n); save(l.p, {[lid]: n}, w); });
   document.querySelectorAll('[data-lrr]').forEach(b => b.onclick = () => { V.lrr = b.dataset.lrr; if (V.lrr === 'custom' && !V.lrf) { V.lrf = Math.max(1, (V.w || weekNow()) - 3); V.lrt = V.w || weekNow(); } render(); });
   document.querySelectorAll('[data-lrf]').forEach(b => b.onchange = () => { V.lrf = +b.value; render(); });
   document.querySelectorAll('[data-lrt]').forEach(b => b.onchange = () => { V.lrt = +b.value; render(); });

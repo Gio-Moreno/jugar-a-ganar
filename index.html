@@ -2515,7 +2515,7 @@ function vLR(a, w) {
   const RK = {}; people.filter(x => x.Dd > 0).sort((x, y) => (y.pp ?? -1) - (x.pp ?? -1) || y.Dd - x.Dd).slice(0, 3).forEach((x, i) => RK[x.p.id] = i + 1);
   const sorted = people.slice().sort((x, y) => (y.pp ?? -1) - (x.pp ?? -1) || y.Dd - x.Dd || x.p.nombre.localeCompare(y.p.nombre));
   const gp = gE ? Math.round(gD / gE * 100) : null, mode = V.lrv === 'pan' ? 'pan' : V.lrv === 'ev' && AUTH ? 'ev' : 'cards';
-  const tog = `<span class="lrvt"><button data-lrv="cards" class="${mode === 'cards' ? 'on' : ''}">Tarjetas</button><button data-lrv="pan" class="${mode === 'pan' ? 'on' : ''}">Panorama</button>${AUTH ? `<button data-lrv="ev" class="${mode === 'ev' ? 'on' : ''}">Evidencias</button>` : ''}</span>`;
+  const tog = `<span class="lrvt"><button data-lrv="cards" class="${mode === 'cards' ? 'on' : ''}">Tarjetas</button><button data-lrv="pan" class="${mode === 'pan' ? 'on' : ''}">Panorama</button><button data-lrv="ev" class="${mode === 'ev' ? 'on' : ''}"${AUTH ? '' : ' title="Ingresa con el código de staff para ver las evidencias"'}>${AUTH ? '' : '🔒 '}Evidencias</button></span>`;
   const head = `<header class="lrh2">${im('trophy', 30)}<h3>Líneas rojas</h3>${tog}<span class="lrq">${im('check', 20)}<b>${gWk}</b> evidencias esta semana</span>${gp == null ? '' : `<span class="lrq">${im('chartup', 20)}<b>${gp}%</b> ritmo del grupo</span>`}<span class="lrq">${im('gstar', 20)}<b>${ok}/${conL}</b> al día</span>${mode === 'cards' ? `<span class="lrhint"><span class="l3s sm"><b class="l3b mn">−</b><b class="l3b pl">+</b></span> resta o suma evidencias · toca la barra para ver la línea</span>` : ''}</header>`;
   if (mode === 'ev') return `<section class="lrs lns2 lrev">${head}${vEvid(w)}</section>`;
   if (mode === 'cards') return `<section class="lrs lns2">${head}<div class="lrb lcg2">${sorted.map(card).join('')}</div></section>`;
@@ -3157,7 +3157,7 @@ function render() {
   document.querySelectorAll('[data-w]').forEach(b => b.onclick = () => { V.w = cl(+b.dataset.w, 1, N()); render(); });
   document.querySelectorAll('[data-lrm]').forEach(b => b.onclick = () => auth().then(ok => ok && lrMetaBox(b.dataset.lrm)));
   document.querySelectorAll('[data-hi]').forEach(b => b.onclick = () => auth().then(ok => ok && hitoBox(b.dataset.hi)));
-  document.querySelectorAll('[data-lrv]').forEach(b => b.onclick = () => { V.lrv = b.dataset.lrv; render(); });
+  document.querySelectorAll('[data-lrv]').forEach(b => b.onclick = () => { const v = b.dataset.lrv; if (v === 'ev' && !AUTH) return auth().then(ok => { if (ok) { V.lrv = 'ev'; render(); } }); V.lrv = v; render(); });
   document.querySelectorAll('[data-lne]').forEach(b => b.onclick = () => auth().then(ok => ok && lineBox(b.dataset.lne)));
   document.querySelectorAll('[data-bn]').forEach(b => b.onclick = e => { e.stopPropagation(); const [pid, dd] = b.dataset.bn.split('|'), w = curW(), c = +val(pid, 'bonos', w) || 0, n = Math.max(0, c + +dd); if (n === c) return; save(pid, {bonos: n}, w); });
   document.querySelectorAll('[data-lc]').forEach(b => b.onclick = () => { const [lid, dd] = b.dataset.lc.split('|'), l = (D.lineas || []).find(x => x.id === lid); if (!l) return; const w = curW(), n = Math.max(0, (+val(l.p, lid, w) || 0) + +dd); if (n === (+val(l.p, lid, w) || 0)) return; if (w >= LR_SB) return +dd > 0 ? lrSumar(l, w) : lrDescontar(l, w, n); if (+dd < 0 && lrAutoN(lid, w) > n) return lrDescontar(l, w, n); save(l.p, {[lid]: n}, w); });

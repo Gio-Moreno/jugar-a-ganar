@@ -2803,12 +2803,19 @@ function agendaData(pid, modo, fecha) {
     return {id: l.id, tipo: l.tipo, texto: l.desc || '', frecuencia: lnFreq(l), periodo: l.periodo, meta_periodo: meta, hechas_semana: hechas, meta_semana: l.periodo === 'semana' || diaria ? Math.round(r) : null, plazo}; });
   const eq = []; const cs = bonoCortes(), cN = cs.find(c => c.d >= desde), vI = ((D.hitos || []).find(h => /venta de bonos/i.test(h.nombre)) || {}).fecha || '';
   if (cN && (!vI || vI <= hasta || cN.d <= toIso(new Date(d1.getFullYear(), d1.getMonth(), d1.getDate() + 7)))) eq.push({tipo: 'bonos', texto: `Bonos para el corte del ${DIAS[dIso(cN.d).getDay()]} ${hFecha(cN.d)}`, hechas: bonosOf(pid, s), meta: cN.n, fecha_meta: cN.d, hoy_es_corte: modo === 'dia' && cN.d === fecha});
-  const me = [nrm(NM[pid]), nrm(p.nombre)];
+  const me = [nrm(NM[pid]), nrm(p.nombre)], wd0 = toIso(d0), wd1 = toIso(d1), ref = dIso(fecha);
+  // v120: en qué está el equipo: foco de la semana (hitos activos esa semana) y lo que viene (próximos 3)
+  const hI = h => ({id: h.id, texto: h.nombre, icono: h.icono || 'flag', tipo: h.tipo, desde: h.fecha, hasta: h.fin || h.fecha, estado: hSt(h), dias: Math.round((dIso(h.fecha) - ref) / 864e5), tuya: resL(h.responsable).some(x => me.includes(nrm(x)))});
+  const HS = (D.hitos || []).filter(h => h.fecha).sort((a, b) => a.fecha.localeCompare(b.fecha) || (+a.orden || 0) - (+b.orden || 0));
+  const foco = HS.filter(h => h.fecha <= wd1 && (h.fin || h.fecha) >= wd0).map(hI), viene = HS.filter(h => h.fecha > wd1).slice(0, 3).map(hI);
+  const act = id => D.acts.find(a => a.id === id), aC = act('carta'), aL = act('llamas'), mC = aC ? M(p, aC, s) : null, mL = aL ? M(p, aL, s) : null;
+  const progreso = {carta: mC && mC.has ? {pct: mC.v, umbral: aC.umbral || 60} : null, llamas: mL ? {v: mL.v || 0, meta: mL.meta || 0} : null};
   (D.hitos || []).filter(h => h.fecha && h.fecha <= hasta && (h.fin || h.fecha) >= desde).sort((a, b) => a.fecha.localeCompare(b.fecha)).forEach(h => {
     const R = resL(h.responsable), todos = R.some(x => /^todos$/i.test(x)), mio = R.some(x => me.includes(nrm(x))), st = hSt(h);
-    if (h.tipo === 'principal' || todos || mio) eq.push({tipo: h.tipo === 'principal' ? 'evento' : 'tarea', id: h.id, texto: h.nombre, icono: h.icono || 'flag', desde: h.fecha, hasta: h.fin || h.fecha, estado: st, para: todos ? 'todos' : mio ? 'tú' : ''}); });
+    // v120: las tareas del equipo y las asignadas van en «En qué estamos» (marcadas «Asignada a ti»), no se repiten aquí
+    if (false) eq.push({tipo: h.tipo === 'principal' ? 'evento' : 'tarea', id: h.id, texto: h.nombre, icono: h.icono || 'flag', desde: h.fecha, hasta: h.fin || h.fecha, estado: st, para: todos ? 'todos' : mio ? 'tú' : ''}); });
   return {version: 1, grupo: D.cfg.grupo || '', persona: {id: pid, nombre: NM[pid] || p.nombre, nombre_completo: p.nombre, equipo: p.equipo || ''}, modo, desde, hasta, semana: s,
-    secciones: [{id: 'lineas_rojas', titulo: 'Líneas rojas', items: lr}, {id: 'equipo', titulo: 'Equipo y proyecto', items: eq}, {id: 'carta_logros', titulo: 'Carta de Logros', proximamente: true, items: []}]};
+    secciones: [{id: 'semana_equipo', titulo: 'En qué estamos', foco, viene, items: foco.concat(viene)}, {id: 'lineas_rojas', titulo: 'Líneas rojas', items: lr}, {id: 'tus_tareas', titulo: 'Tus tareas', items: eq}, {id: 'tu_avance', titulo: 'Tu avance', progreso, items: []}, {id: 'carta_logros', titulo: 'Carta de Logros', proximamente: true, items: []}]};
 }
 function agWrap(t, n, max) { const ws = String(t || '').split(/\s+/), L = []; let c = ''; for (const x of ws) { if ((c + ' ' + x).trim().length > n) { if (c) L.push(c); c = x; } else c = (c + ' ' + x).trim(); } if (c) L.push(c); if (L.length > max) { L.length = max; L[max - 1] = L[max - 1].replace(/\s*\S*$/, '') + '…'; } return L; }
 function agendaSvg(A) {
@@ -2819,7 +2826,17 @@ function agendaSvg(A) {
   let o = '', y = 330;
   const sec = (ic, ttl, chip, body, hgt) => { const h0 = 96 + hgt; o += `<rect x="40" y="${y}" width="1000" height="${h0}" rx="36" fill="#fff" filter="url(#agsh)"/>${I(ic, 70, y + 24, 52)}${T(136, y + 62, 36, 900, '#15133A', ttl)}${chip ? `<rect x="${1000 - chip.length * 15 - 40}" y="${y + 30}" width="${chip.length * 15 + 40}" height="44" rx="22" fill="#EEEDFF"/>${T(1000 - 20 - chip.length * 7.5, y + 61, 24, 800, '#4A43AA', chip, 'middle')}` : ''}${body(y + 96)}`; y += h0 + 26; };
   // líneas rojas
-  const L = A.secciones[0].items;
+  const SC = id => A.secciones.find(x => x.id === id) || {items: []};
+  // v120: En qué estamos (equipo)
+  { const Q = SC('semana_equipo'), F = Q.foco || [], Vn = Q.viene || [], rowH = 74, hh = 46 + (F.length || 1) * rowH + (Vn.length ? 64 + Vn.length * rowH : 0);
+    const row = (it, yy, vn) => { const late = it.estado === 'late', ok = it.estado === 'ok', cd = it.dias <= 0 ? 'Hoy' : it.dias === 1 ? 'Mañana' : `En ${it.dias} días`;
+      return I(it.icono, 70, yy - 6, 46) + T(130, yy + 20, 28, 500, late ? '#B91C1C' : '#15133A', agWrap(it.texto, 34, 1)[0]) + T(130, yy + 50, 21, 400, '#6B6A85', `${hFecha(it.desde)}${it.hasta !== it.desde ? ' – ' + hFecha(it.hasta) : ''}${it.tipo === 'principal' ? ' · Evento del programa' : it.tuya ? ' · Asignada a ti' : ''}`)
+        + (vn ? `<rect x="${1000 - 150}" y="${yy - 6}" width="150" height="40" rx="20" fill="#EEEDFF"/>${T(925, yy + 21, 22, 700, '#4A43AA', cd, 'middle')}` : `<rect x="${1000 - 150}" y="${yy - 6}" width="150" height="40" rx="20" fill="${late ? '#FEE2E2' : ok ? '#DCFCE7' : '#FFF4D6'}"/>${T(925, yy + 21, 22, 700, late ? '#B91C1C' : ok ? '#15803D' : '#8A5A00', late ? 'Atrasada' : ok ? 'Hecha' : 'En curso', 'middle')}`); };
+    sec('bull', 'En qué estamos', A.modo === 'dia' ? 'Esta semana' : '', y0 => { let yy = y0, o2 = T(70, yy + 6, 22, 800, '#E39A00', 'FOCO DE LA SEMANA'); yy += 46;
+      if (!F.length) { o2 += T(70, yy + 20, 26, 400, '#6B6A85', 'Sin actividades del equipo esta semana.'); yy += rowH; } else F.forEach(it => { o2 += row(it, yy, false); yy += rowH; });
+      if (Vn.length) { o2 += `<line x1="70" x2="1000" y1="${yy + 2}" y2="${yy + 2}" stroke="#ECEDF3" stroke-width="2"/>` + T(70, yy + 44, 22, 800, '#4A43AA', 'LO QUE VIENE'); yy += 64; Vn.forEach(it => { o2 += row(it, yy, true); yy += rowH; }); }
+      return o2; }, hh); }
+  const L = SC('lineas_rojas').items;
   const lrRows = L.map(it => { const tx = agWrap(it.texto, 56, 3), m = it.meta_periodo != null ? it.meta_periodo : it.meta_semana, h = 58 + tx.length * 38 + (m ? 52 : 0) + (it.plazo ? 124 : 0); return {it, tx, m, h}; });
   sec('stop', 'Líneas rojas', A.modo === 'dia' ? 'Hoy' : 'Esta semana', y0 => { let yy = y0, s = ''; if (!lrRows.length) return T(70, y0 + 10, 28, 600, '#6B6A85', 'Aún no tienes líneas rojas registradas.');
     lrRows.forEach(({it, tx, m}) => { const stf = it.tipo === 'staff'; s += `<rect x="70" y="${yy - 4}" width="${stf ? 110 : 120}" height="38" rx="19" fill="${stf ? '#FEE2E2' : '#E9E7FF'}"/>${T(stf ? 125 : 130, yy + 24, 20, 900, stf ? '#B91C1C' : '#4A43AA', stf ? 'STAFF' : 'GRUPO', 'middle')}${T(stf ? 196 : 206, yy + 24, 24, 500, '#6B6A85', it.frecuencia)}`;
@@ -2832,12 +2849,20 @@ function agendaSvg(A) {
         s += T(1000, yy + 28, 26, 700, '#15133A', A.modo === 'dia' && it.periodo === 'dia' ? `${m} ${m === 1 ? 'vez' : 'veces'} hoy` : `${dn}/${m}${A.modo === 'dia' ? ' esta semana' : ''}`, 'end'); yy += 52; }
       yy += 18; }); return s; }, lrRows.length ? lrRows.reduce((t, r) => t + r.h + 18, 0) : 40);
   // equipo
-  const E = A.secciones[1].items, eh = E.map(it => it.tipo === 'bonos' ? 136 : 76);
-  sec('bull', 'Equipo y proyecto', '', y0 => { let yy = y0, s = ''; if (!E.length) return T(70, y0 + 10, 28, 600, '#6B6A85', A.modo === 'dia' ? 'Sin tareas de equipo para hoy.' : 'Sin tareas de equipo esta semana.');
+  const E = SC('tus_tareas').items, eh = E.map(it => it.tipo === 'bonos' ? 136 : 76);
+  if (E.length) sec('bag', 'Tus tareas', '', y0 => { let yy = y0, s = '';
     E.forEach(it => { if (it.tipo === 'bonos') { const f = cl(it.hechas / (it.meta || 1), 0, 1), ok = it.hechas >= it.meta; s += I(ok ? 'gstar' : 'bag', 70, yy - 6, 44) + T(128, yy + 26, 28, 500, '#15133A', it.hoy_es_corte ? '¡Hoy es corte de bonos!' : it.texto) + T(1000, yy + 26, 30, 900, ok ? '#15803D' : '#15133A', `${it.hechas}/${it.meta}`, 'end') + `<rect x="70" y="${yy + 50}" width="930" height="26" rx="13" fill="#F1F2F6"/>${f > 0 ? `<rect x="70" y="${yy + 50}" width="${Math.max(26, 930 * f)}" height="26" rx="13" fill="url(#aggd)"/>` : ''}` + T(70, yy + 104, 22, 400, '#6B6A85', ok ? '¡Meta cumplida!' : `Te faltan ${it.meta - it.hechas} bonos`); yy += 136; }
       else { const late = it.estado === 'late', ok = it.estado === 'ok'; s += I(it.icono, 70, yy - 4, 44) + T(128, yy + 26, 28, 500, late ? '#B91C1C' : '#15133A', agWrap(it.texto, 36, 1)[0]) + T(1000, yy + 26, 24, 600, late ? '#B91C1C' : ok ? '#15803D' : '#4A43AA', `${late ? 'Atrasada · ' : ok ? 'Hecha · ' : ''}${hFecha(it.desde)}${it.hasta !== it.desde ? ' – ' + hFecha(it.hasta) : ''}`, 'end') + (it.para ? T(128, yy + 58, 21, 400, '#6B6A85', it.tipo === 'evento' ? 'Evento del programa' : it.para === 'todos' ? 'Para todo el equipo' : 'Asignada a ti') : it.tipo === 'evento' ? T(128, yy + 58, 21, 400, '#6B6A85', 'Evento del programa') : ''); yy += 76; } }); return s; }, E.length ? eh.reduce((t, x) => t + x, 0) : 40);
   // carta de logros
-  sec('trophy', 'Carta de Logros', 'Próximamente', y0 => T(70, y0 + 8, 26, 400, '#8A89A3', 'Aquí verás tus metas y acciones de la Carta de Logros.'), 30);
+  { const P = SC('tu_avance').progreso || {}, C = P.carta, Lm = P.llamas;
+    sec('trophy', 'Tu avance', '', y0 => { let yy = y0, o2 = '';
+      o2 += I('chartup', 70, yy - 6, 44) + T(128, yy + 24, 28, 500, '#15133A', 'Carta de Logros');
+      if (C) { const ok = C.pct >= C.umbral, f = cl(C.pct / 100, 0, 1); o2 += T(1000, yy + 26, 30, 900, ok ? '#15803D' : '#15133A', C.pct + '%', 'end') + `<rect x="70" y="${yy + 48}" width="930" height="24" rx="12" fill="#F1F2F6"/>${f > 0 ? `<rect x="70" y="${yy + 48}" width="${Math.max(24, 930 * f)}" height="24" rx="12" fill="url(#aggd)"/>` : ''}<line x1="${70 + 930 * C.umbral / 100}" x2="${70 + 930 * C.umbral / 100}" y1="${yy + 42}" y2="${yy + 78}" stroke="#1E1C3D" stroke-width="3"/>` + T(70, yy + 104, 21, 400, '#6B6A85', ok ? `¡Por encima del ${C.umbral}%! Sigue así.` : `Meta mínima ${C.umbral}% · te faltan ${C.umbral - C.pct} puntos`); }
+      else o2 += T(1000, yy + 24, 22, 600, '#8A89A3', 'Sin dato esta semana', 'end') + T(70, yy + 74, 21, 400, '#8A89A3', 'Detalle de metas y acciones: próximamente.');
+      yy += 128;
+      if (Lm && Lm.meta) { o2 += I('fire', 70, yy - 6, 44) + T(128, yy + 24, 28, 500, '#15133A', 'Llamas (personas enroladas)') + T(1000, yy + 26, 30, 900, Lm.v >= Lm.meta ? '#15803D' : '#15133A', `${Lm.v}/${Lm.meta}`, 'end');
+        const n = Math.min(Math.max(Lm.v, Lm.meta), 12); for (let q = 0; q < n; q++) o2 += I('fire', 70 + q * 58, yy + 44, 46).replace('<image', q < Lm.v ? '<image' : '<image opacity=".2" style="filter:grayscale(1)"'); yy += 108; }
+      return o2; }, (Lm && Lm.meta ? 112 : 0) + 128 + 10); }
   const H = Math.max(1080, y + 110);
   const ini = esc(String(A.persona.nombre || '?').split(/\s+/).map(x => x[0] || '').join('').slice(0, 2).toUpperCase());
   return `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" class="agsvg"><defs><linearGradient id="aghd" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#1E1C3D"/><stop offset="1" stop-color="#4A43AA"/></linearGradient><linearGradient id="aggd" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#E39A00"/><stop offset="1" stop-color="#FFD966"/></linearGradient><linearGradient id="agrg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FFD966"/><stop offset="1" stop-color="#E39A00"/></linearGradient><filter id="agsh" x="-5%" y="-5%" width="110%" height="120%"><feDropShadow dx="0" dy="6" stdDeviation="10" flood-color="#1E1C3D" flood-opacity=".10"/></filter><clipPath id="agph"><circle cx="900" cy="160" r="92"/></clipPath></defs>
@@ -2864,7 +2889,7 @@ function vAgenda(w) {
   const s = dWeek(f), w0 = start(), d0 = new Date(w0.getFullYear(), w0.getMonth(), w0.getDate() + (s - 1) * 7);
   const days = Array.from({length: 7}, (_, i) => toIso(new Date(d0.getFullYear(), d0.getMonth(), d0.getDate() + i)));
   const A = agendaData(V.ag, md === 'dia' ? 'dia' : 'semana', f), svg = agendaSvg(A);
-  const cnt = p => { const a = agendaData(p.id, md === 'dia' ? 'dia' : 'semana', f); return a.secciones[0].items.length + a.secciones[1].items.length; };
+  const cnt = p => { const a = agendaData(p.id, md === 'dia' ? 'dia' : 'semana', f); return a.secciones.find(x => x.id === 'lineas_rojas').items.length + a.secciones.find(x => x.id === 'tus_tareas').items.length; };
   const list = ps.map(p => `<button class="agi${p.id === V.ag ? ' on' : ''}" data-ag="${esc(p.id)}">${avatar(p)}<span><b>${esc(NM[p.id])}</b><small>${esc(p.equipo || '')}</small></span><em>${cnt(p)}</em></button>`).join('');
   const share = typeof navigator !== 'undefined' && !!navigator.canShare;
   return `<div class="agw"><div class="agl"><h4>${im('bull', 22)}Entrenados <small>${ps.length}</small></h4><div class="ags">${list}</div></div>

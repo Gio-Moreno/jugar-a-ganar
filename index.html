@@ -3133,14 +3133,14 @@ function lrImgSvg(pid) {
   const T = (x, y, s, w, c, t, a, ex) => `<text x="${x}" y="${y}" font-size="${s}" font-weight="${w}" fill="${c}"${a ? ` text-anchor="${a}"` : ''}${ex || ''} ${F}>${esc(t)}</text>`;
   const tw = (t, s) => String(t).length * s * .56;
   const ls = lrImgLines(pid), nm = NM[pid] || p.nombre, g = D.cfg.grupo || '';
-  let y = 470, o = '';
+  const lay = k => { const Wk = 1000 / k; let y = 410, o = '';
   const ic = {cal: '<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/>', foto: '<path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/>', video: '<rect x="3" y="6" width="13" height="12" rx="2"/><path d="M16 10l5-3v10l-5-3z"/>', audio: '<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0014 0M12 18v3"/>', cualquiera: '<path d="M4 6h16v10H8l-4 4z"/>'};
   const icon = (k, x, yy) => `<g transform="translate(${x} ${yy}) scale(1.25)" fill="none" stroke="#4A43AA" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${ic[k] || ic.cualquiera}</g>`;
   const chip = (k, t, x, yy) => { const w = tw(t, 28) + 92; return [`<rect x="${x}" y="${yy}" width="${w}" height="60" rx="16" fill="#F1F2F8"/>${icon(k, x + 20, yy + 15)}${T(x + 70, yy + 40, 28, 500, '#2A2850', t)}`, w]; };
   ls.forEach((l, i) => {
-    const n = String(l.nombre || '').trim(), stf = l.tipo === 'staff', ds = agWrap(l.desc || '', 60, 6), ev = l.evid || 'cualquiera', fr = lnFreq(l), fq = fr.charAt(0).toUpperCase() + fr.slice(1);
-    const nl = n ? agWrap(n, 30, 2) : [], h = 100 + (nl.length || 1) * 64 + ds.length * 42 + 100 + 170;
-    let s = `<rect x="40" y="${y}" width="1000" height="${h}" rx="40" fill="#fff" filter="url(#lish)"/>`, yy = y + 46;
+    const n = String(l.nombre || '').trim(), stf = l.tipo === 'staff', ds = agWrap(l.desc || '', Math.round(60 / k), 6), ev = l.evid || 'cualquiera', fr = lnFreq(l), fq = fr.charAt(0).toUpperCase() + fr.slice(1);
+    const nl = n ? agWrap(n, Math.round(30 / k), 2) : [], h = 100 + (nl.length || 1) * 64 + ds.length * 42 + 100 + 170;
+    let s = `<rect x="40" y="${y}" width="${Wk}" height="${h}" rx="40" fill="#fff" filter="url(#lish)"/>`, yy = y + 46;
     s += `<rect x="80" y="${yy}" width="104" height="52" rx="26" fill="#DC2626"/>${T(132, yy + 37, 30, 900, '#fff', 'LR' + (i + 1), 'middle')}`;
     s += `<rect x="200" y="${yy}" width="${stf ? 170 : 180}" height="52" rx="26" fill="${stf ? '#EEEDFF' : '#FFF4D6'}"/>${T(stf ? 285 : 290, yy + 35, 26, 700, stf ? '#4A43AA' : '#8A5A00', stf ? 'Del staff' : 'Del grupo', 'middle')}`;
     yy += 52;
@@ -3149,19 +3149,26 @@ function lrImgSvg(pid) {
     yy += 14; ds.forEach(t => { yy += 42; s += T(80, yy, 30, 400, '#55546E', t); });
     yy += 30; const [c1, w1] = chip('cal', fq, 80, yy), [c2] = chip(ev, LREV[ev] || LREV.cualquiera, 80 + w1 + 16, yy); s += c1 + c2;
     yy += 100; s += T(80, yy, 25, 500, '#8A89A3', 'Escribe en el grupo de WhatsApp:');
-    const bt = 'LR - ' + (n || '…'), bw = Math.min(920, tw(bt, 38) + 120); yy += 18;
+    const bt = 'LR - ' + (n || '…'), bw = Math.min(Wk - 80, tw(bt, 38) + 120); yy += 18;
     s += n ? `<rect x="80" y="${yy}" width="${bw}" height="78" rx="20" fill="#DCF8C6"/>${T(110, yy + 52, 38, 800, '#15133A', bt)}${T(80 + bw - 24, yy + 62, 24, 700, '#34B7F1', '✓✓', 'end')}` : `<rect x="80" y="${yy}" width="560" height="78" rx="20" fill="#FEF2F2" stroke="#FCA5A5" stroke-width="3" stroke-dasharray="10 8"/>${T(110, yy + 50, 30, 700, '#B91C1C', 'Ponle nombre para generar')}`;
     o += s; y += h + 30; });
-  if (!ls.length) { o += `<rect x="40" y="${y}" width="1000" height="140" rx="40" fill="#fff" filter="url(#lish)"/>${T(540, y + 82, 32, 600, '#6B6A85', 'Aún no tiene líneas rojas registradas.', 'middle')}`; y += 170; }
-  o += `<rect x="40" y="${y}" width="1000" height="120" rx="32" fill="#fff" filter="url(#lish)"/>${IMG.spark ? `<image href="${IMG.spark}" x="76" y="${y + 30}" width="60" height="60"/>` : ''}${T(160, y + 54, 30, 800, '#15133A', 'Envía tu evidencia con ese texto')}${T(160, y + 92, 27, 400, '#55546E', 'Así el sistema la cuenta sola y suma a tu avance.')}`;
-  y += 150; const H = Math.max(1350, y + 90);
+  if (!ls.length) { o += `<rect x="40" y="${y}" width="${Wk}" height="140" rx="40" fill="#fff" filter="url(#lish)"/>${T(40 + Wk / 2, y + 82, 32, 600, '#6B6A85', 'Aún no tiene líneas rojas registradas.', 'middle')}`; y += 170; }
+  o += `<rect x="40" y="${y}" width="${Wk}" height="120" rx="32" fill="#fff" filter="url(#lish)"/>${IMG.spark ? `<image href="${IMG.spark}" x="76" y="${y + 30}" width="60" height="60"/>` : ''}${T(160, y + 54, 30, 800, '#15133A', 'Envía tu evidencia con ese texto')}${T(160, y + 92, 27, 400, '#55546E', 'Así el sistema la cuenta sola y suma a tu avance.')}`;
+  y += 120;
+  return {o, y}; };
+  // v136 (Gio): tamaño fijo 1080×1466. Si el contenido no cabe se reduce; si sobra, se centra.
+  // se prueba con letra cada vez más pequeña (ancho completo) hasta que todo quepa
+  const H = 1466, top = 410, avail = H - 100 - top; let sc = 1, R = lay(1);
+  while ((R.y - top) * sc > avail && sc > .55) { sc = Math.round((sc - .02) * 100) / 100; R = lay(sc); }
+  const bh = (R.y - top) * sc, dy = bh < avail ? Math.round((avail - bh) / 2) : 0;
+  const o = `<g transform="translate(${(40 * (1 - sc)).toFixed(1)} ${(top * (1 - sc) + dy).toFixed(1)}) scale(${sc})">${R.o}</g>`;
   const ini = esc(String(nm).split(/\s+/).map(x => x[0] || '').join('').slice(0, 2).toUpperCase());
-  return `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" class="agsvg lisvg"><defs><linearGradient id="lihd" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#1E1C3D"/><stop offset="1" stop-color="#4A43AA"/></linearGradient><linearGradient id="lirg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#F4B300"/><stop offset=".5" stop-color="#EC4899"/><stop offset="1" stop-color="#7C3AED"/></linearGradient><radialGradient id="ligl" cx=".85" cy=".1" r=".5"><stop offset="0" stop-color="#F4B300" stop-opacity=".45"/><stop offset="1" stop-color="#F4B300" stop-opacity="0"/></radialGradient><filter id="lish" x="-5%" y="-5%" width="110%" height="120%"><feDropShadow dx="0" dy="6" stdDeviation="10" flood-color="#1E1C3D" flood-opacity=".10"/></filter><clipPath id="liph"><circle cx="540" cy="190" r="96"/></clipPath><clipPath id="lilg"><circle cx="100" cy="92" r="44"/></clipPath></defs>
-  <rect width="${W}" height="${H}" fill="#F3F4F8"/><path d="M0 0H${W}V380a56 56 0 0 1-56 56H56a56 56 0 0 1-56-56z" fill="url(#lihd)"/><path d="M0 0H${W}V380a56 56 0 0 1-56 56H56a56 56 0 0 1-56-56z" fill="url(#ligl)"/>
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" class="agsvg lisvg"><defs><linearGradient id="lihd" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#1E1C3D"/><stop offset="1" stop-color="#4A43AA"/></linearGradient><linearGradient id="lirg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#F4B300"/><stop offset=".5" stop-color="#EC4899"/><stop offset="1" stop-color="#7C3AED"/></linearGradient><radialGradient id="ligl" cx=".85" cy=".1" r=".5"><stop offset="0" stop-color="#F4B300" stop-opacity=".45"/><stop offset="1" stop-color="#F4B300" stop-opacity="0"/></radialGradient><filter id="lish" x="-5%" y="-5%" width="110%" height="120%"><feDropShadow dx="0" dy="6" stdDeviation="10" flood-color="#1E1C3D" flood-opacity=".10"/></filter><clipPath id="liph"><circle cx="540" cy="172" r="84"/></clipPath><clipPath id="lilg"><circle cx="100" cy="92" r="44"/></clipPath></defs>
+  <rect width="${W}" height="${H}" fill="#F3F4F8"/><path d="M0 0H${W}V330a56 56 0 0 1-56 56H56a56 56 0 0 1-56-56z" fill="url(#lihd)"/><path d="M0 0H${W}V330a56 56 0 0 1-56 56H56a56 56 0 0 1-56-56z" fill="url(#ligl)"/>
   <circle cx="100" cy="92" r="50" fill="#fff"/><image href="${LOGO64}" x="56" y="48" width="88" height="88" clip-path="url(#lilg)"/>
   ${T(540, 66, 28, 800, '#F4B300', `LÍNEAS ROJAS · ${g}`, 'middle', ' letter-spacing="6"')}
-  <circle cx="540" cy="190" r="106" fill="url(#lirg)"/><circle cx="540" cy="190" r="99" fill="#fff"/>${ph ? `<image href="${ph}" x="444" y="94" width="192" height="192" preserveAspectRatio="xMidYMid slice" clip-path="url(#liph)"/>` : `<circle cx="540" cy="190" r="96" fill="#E9E7FF"/>${T(540, 216, 72, 800, '#4A43AA', ini, 'middle')}`}
-  ${T(540, 362, 62, 800, '#fff', `¡Hola, ${nm}!`, 'middle')}${T(540, 410, 32, 400, '#D9D6FA', ls.length === 1 ? 'Esta es tu línea roja' : 'Estas son tus líneas rojas', 'middle')}
+  <circle cx="540" cy="172" r="94" fill="url(#lirg)"/><circle cx="540" cy="172" r="87" fill="#fff"/>${ph ? `<image href="${ph}" x="456" y="88" width="168" height="168" preserveAspectRatio="xMidYMid slice" clip-path="url(#liph)"/>` : `<circle cx="540" cy="172" r="84" fill="#E9E7FF"/>${T(540, 196, 72, 800, '#4A43AA', ini, 'middle')}`}
+  ${T(540, 322, 58, 800, '#fff', `¡Hola, ${nm}!`, 'middle')}${T(540, 364, 30, 400, '#D9D6FA', ls.length === 1 ? 'Esta es tu línea roja' : 'Estas son tus líneas rojas', 'middle')}
   ${o}<image href="${LOGO}" x="64" y="${H - 84}" width="56" height="56"/>${D.cfg.lema ? T(1016, H - 46, 26, 400, '#8A89A3', D.cfg.lema, 'end', ' font-style="italic"') : ''}</svg>`;
 }
 const lrImgName = pid => `LR-${D.cfg.grupo || ''}-${String(NM[pid] || pid).normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^\w]+/g, '-')}.png`;

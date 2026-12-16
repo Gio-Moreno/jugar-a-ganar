@@ -2448,7 +2448,7 @@ function vLR(a, w) {
   const goalW = x => x.r >= 1 ? Math.round(x.r) : 0;
   const streak = (l, x) => { const g = goalW(x); if (!g) return 0; let n = 0; for (let s = w; s >= x.ws; s--) { const c = +val(l.p, l.id, s) || 0; if (c >= g) n++; else if (s === w && !closed(s)) continue; else break; } return n; };
   const stOf = (l, x) => !l.activa ? 'off' : w < x.ws ? 'z' : x.exp ? TLc(x.rpct ?? 0) : x.d ? 'g' : 'z';
-  const rowsP = ps.map(p => { const ls = linesOf(p.id, true).sort((x, y) => (x.tipo === 'staff') - (y.tipo === 'staff')), m = M(p, a, w); return {p, m, ls}; })
+  const rowsP = ps.map(p => { const ls = linesOf(p.id, true).sort((x, y) => (y.tipo === 'staff') - (x.tipo === 'staff')), m = M(p, a, w); return {p, m, ls}; })
     .sort((x, y) => { const k = q => !q.ls.length ? -3 : !q.m.has ? -2 : q.m.rpct ?? (q.m.d ? 100 + q.m.d : 50); return k(y) - k(x) || x.p.nombre.localeCompare(y.p.nombre); });
   let gWk = 0, gWm = 0, gD = 0, gE = 0, ok = 0, conL = 0, best = [];
   ps.forEach(p => { const m = M(p, a, w); if (!m.has) return; conL++; gWk += m.wk; gWm += m.wmeta; gD += m.d; gE += m.exp; if (m.pass) ok++; });
@@ -2849,7 +2849,7 @@ function agendaData(pid, modo, fecha) {
   const p = D.parts.find(x => x.id === pid); if (!p) return null;
   const s = dWeek(fecha), w0 = start(), d0 = new Date(w0.getFullYear(), w0.getMonth(), w0.getDate() + (s - 1) * 7), d1 = new Date(d0.getFullYear(), d0.getMonth(), d0.getDate() + 6);
   const desde = modo === 'dia' ? fecha : toIso(d0), hasta = modo === 'dia' ? fecha : toIso(d1);
-  const lr = linesOf(pid).map(l => { const r = lnRate(l), hechas = +val(pid, l.id, s) || 0, diaria = l.periodo === 'dia';
+  const lr = linesOf(pid).sort((x, y) => (y.tipo === 'staff') - (x.tipo === 'staff')).map(l => { const r = lnRate(l), hechas = +val(pid, l.id, s) || 0, diaria = l.periodo === 'dia';
     const meta = modo === 'dia' ? (diaria ? +l.veces : null) : (l.periodo === 'semana' || diaria ? Math.round(r) : null);
     // quincena / mes: bloques de 2 / 4 semanas desde la semana de inicio de la línea (igual que en la vista Líneas rojas)
     const k = {quincena: 2, mes: 4}[l.periodo]; let plazo = null;
@@ -3028,7 +3028,7 @@ function vEvid(w) {
   const ps = active().slice().sort((a, b) => String(NM[a.id]).localeCompare(NM[b.id])), eqs = [...new Set(ps.map(p => p.equipo).filter(Boolean))];
   const eq = V.eve || '', pid = V.evp || '', ln = V.evl || '', s = evSem(), pp = ps.filter(p => !eq || p.equipo === eq);
   if (pid && !pp.some(p => p.id === pid)) V.evp = '';
-  const P = V.evp ? D.parts.find(x => x.id === V.evp) : null, myL = P ? linesOf(P.id) : [];
+  const P = V.evp ? D.parts.find(x => x.id === V.evp) : null, myL = P ? linesOf(P.id).sort((x, y) => (y.tipo === 'staff') - (x.tipo === 'staff')) : [];
   const opt = (v, t, cur) => `<option value="${esc(v)}"${String(v) === String(cur) ? ' selected' : ''}>${esc(t)}</option>`;
   const lnOpts = P ? myL.map(l => opt(l.id, (l.tipo === 'staff' ? 'Línea de staff' : 'Línea de grupo') + ' · ' + agWrap(l.desc, 28, 1)[0], ln)).join('') : opt('1', 'LR1', ln) + opt('2', 'LR2', ln);
   const bar = `<div class="evf"><label><span>Mini equipo</span><select class="sel" data-evf="eve">${opt('', 'Todos', eq)}${eqs.map(x => opt(x, x, eq)).join('')}</select></label>
@@ -3347,7 +3347,7 @@ function lineBox(key) {
   const p = D.parts.find(x => x.id === l.p); if (!p) return;
   const m = document.createElement('div'); m.className = 'modal';
   m.innerHTML = `<div class="mc lnmc" role="dialog" aria-modal="true" aria-labelledby="lnt"><h3 id="lnt">${im('trophy', 36)}${l.id ? 'Línea roja' : 'Nueva línea roja'} · ${esc(NM[p.id] || p.nombre)}</h3>
-  <div class="seg lnty" role="group" aria-label="Tipo de línea">${[['grupo', 'Del grupo'], ['staff', 'Del staff']].map(([k, t]) => `<button type="button" data-t="${k}" class="${l.tipo === k ? 'on' : ''}" aria-pressed="${l.tipo === k}">${t}${(D.lineas || []).some(x => x.p === l.p && x.tipo === k) ? '' : ' <small>+ nueva</small>'}</button>`).join('')}</div>
+  <div class="seg lnty" role="group" aria-label="Tipo de línea">${[['staff', 'Del staff'], ['grupo', 'Del grupo']].map(([k, t]) => `<button type="button" data-t="${k}" class="${l.tipo === k ? 'on' : ''}" aria-pressed="${l.tipo === k}">${t}${(D.lineas || []).some(x => x.p === l.p && x.tipo === k) ? '' : ' <small>+ nueva</small>'}</button>`).join('')}</div>
   <label class="lb">Compromiso<textarea class="in" id="lnd" rows="3" placeholder="¿Qué se compromete a hacer?">${esc(l.desc)}</textarea></label>
   <div class="lrmr"><input class="in n" type="number" min="0" id="lnv" value="${l.veces}" aria-label="Número de veces"><span>veces</span><select class="in" id="lnp" aria-label="Frecuencia">${Object.keys(LPN).map(k => `<option value="${k}"${k === l.periodo ? ' selected' : ''}>${LPN[k]}</option>`).join('')}</select></div>
   <label class="lb">Desde<input class="in" type="date" id="lni" value="${esc(l.inicio)}"></label>

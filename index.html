@@ -1976,6 +1976,14 @@ div.evc{cursor:default}a.evc:hover{transform:translateY(-2px);box-shadow:0 2px 4
 #lgi[hidden],#lgo[hidden]{display:none!important}
 .l3ev{width:26px;height:26px;padding:0;justify-content:center;border-radius:50%;flex:none}.l3ev svg{width:14px;height:14px}.l3n b{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .lrev{display:flex;flex-direction:column;min-height:0;height:100%;gap:10px}.lrev .evw0{flex:1;min-height:0}.lrev .evtop{box-shadow:none;padding:6px 4px}
+/* v130: acciones del staff sobre evidencias por clasificar */
+.evcx{display:flex;flex-direction:column;gap:6px;min-width:0}.evcx>.evc{flex:1}
+.eva{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.evab{flex:1;min-width:0;border:0;border-radius:10px;padding:7px 8px;font:600 12px/1.1 system-ui,sans-serif;background:#EEF0FF;color:#4A43AA;cursor:pointer;white-space:nowrap}
+.evab:hover{background:#4A43AA;color:#fff}.evab.x{background:#F3F4F6;color:#6B7280}.evab.x:hover{background:#EF4444;color:#fff}.evab:disabled{opacity:.5;cursor:default}
+.evld.sm{width:14px;height:14px;border-width:2px}
+.evcx{gap:0;background:#fff;border-radius:14px;box-shadow:0 4px 14px rgba(30,28,61,.10);overflow:hidden}.evcx>.evc{box-shadow:none;border-radius:0}
+.eva{padding:0 10px 10px;gap:5px;flex-wrap:nowrap}.evab{padding:8px 4px;font-size:12.5px}.evab.x{flex:1.4}
 </style>
 </head>
 <body>
@@ -3056,12 +3064,16 @@ function vEvid(w) {
   const pset = new Set(pp.map(p => p.id));
   const L = (EVS.list || []).filter(e => (s === 'todas' || +e.semana === s) && (!V.evp ? (!eq || pset.has(e.part)) : e.part === V.evp) && (!ln || (P ? e.linea === ln : String(e.numero) === ln)));
   const card = e => { const tp = evTL[e.tipo] ? e.tipo : 'documento', txt = tp === 'texto', st = e.estado, arch = e.archivo;
-    const warn = st === 'pendiente' ? '<span class="evs am">Por clasificar · reacciona 1️⃣/2️⃣ en WhatsApp</span>' : st === 'revisar' ? '<span class="evs rd">No reconocida</span>' : '';
+    const warn = st === 'pendiente' ? '<span class="evs am">Por clasificar · elige la línea</span>' : st === 'revisar' ? '<span class="evs rd">No reconocida</span>' : '';
     const fw = !txt && arch === 'error' ? '<span class="evw">El archivo no se pudo guardar en Drive</span>' : !txt && arch !== 'subido' ? '<span class="evw">El archivo aún se está subiendo</span>' : '';
     const thumb = txt ? `<div class="evm tx"><p>${esc(e.texto || '')}</p></div>` : `<div class="evm t-${tp}"><span class="evmi">${EVI[tp]}</span></div>`;
     const body = `${thumb}<span class="evt" title="${evTL[tp]}">${EVI[tp]}</span><div class="evb"><b>${esc(NM[e.part] || e.persona || '')}</b><span>${e.numero ? 'LR' + esc(e.numero) + (e.linea_nombre ? ' · ' + esc(e.linea_nombre) : '') : 'Línea sin identificar'}</span><small>${evFecha(e.fecha)}</small>${warn}${fw}</div>`;
     const th = !txt && e.drive_id ? ` data-th="${esc(e.drive_id)}"` : '';
-    return !txt && e.drive_url ? `<a class="evc${st !== 'valida' ? ' ' + st : ''}" href="${esc(e.drive_url)}" target="_blank" rel="noopener"${th}>${body}</a>` : `<div class="evc${st !== 'valida' ? ' ' + st : ''}"${th}>${body}</div>`; };
+    const c = !txt && e.drive_url ? `<a class="evc${st !== 'valida' ? ' ' + st : ''}" href="${esc(e.drive_url)}" target="_blank" rel="noopener"${th}>${body}</a>` : `<div class="evc${st !== 'valida' ? ' ' + st : ''}"${th}>${body}</div>`;
+    if (st !== 'pendiente' && st !== 'revisar') return c;
+    const ls = e.part ? linesOf(e.part).sort((x, y) => (y.tipo === 'staff') - (x.tipo === 'staff')) : [], busy = EVS.busy === e.id;
+    const bt = ls.map((l, i) => `<button class="evab" data-eva="${esc(e.id)}|${l.tipo === 'staff' ? 1 : 2}" ${busy ? 'disabled' : ''} title="Contarla en la línea ${l.tipo === 'staff' ? 'del staff' : 'del grupo'}">LR${l.tipo === 'staff' ? 1 : 2}</button>`).join('');
+    return `<div class="evcx">${c}<div class="eva">${busy ? '<span class="evld sm"></span>' : ''}${bt}<button class="evab x" data-eva="${esc(e.id)}|x" ${busy ? 'disabled' : ''} title="No cuenta (repetida o no válida)">Descartar</button></div></div>`; };
   const grid = EVS.err ? `<div class="eve">${im('stop', 40)}<p>${esc(EVS.err)}</p><button class="btn" data-evr="1">Reintentar</button></div>`
     : EVS.loading && !EVS.list.length ? `<div class="eve"><span class="evld"></span><p>Cargando evidencias…</p></div>`
     : L.length ? `<div class="evg">${L.map(card).join('')}</div>` : `<div class="eve">${im('seed', 44)}<p>No hay evidencias con estos filtros${s !== 'todas' ? ' en la semana ' + s : ''}.</p></div>`;
@@ -3069,6 +3081,15 @@ function vEvid(w) {
   return `<div class="evw0"><div class="evtop"><h3>${im('check', 24)}Galería <small>${L.length}${EVS.loading ? ' · actualizando…' : ''}</small></h3>${bar}</div>${head}<div class="evsc">${grid}</div></div>`;
 }
 document.addEventListener('change', e => { const t = e.target.closest('[data-evf]'); if (!t) return; const k = t.dataset.evf; V[k] = t.value; if (k === 'eve') V.evp = ''; if (k === 'evp' || k === 'eve') V.evl = ''; render(); });
+document.addEventListener('click', async e => { const b = e.target.closest('[data-eva]'); if (!b) return; e.preventDefault(); e.stopPropagation();
+  const [id, n] = b.dataset.eva.split('|'), ev = EVS.list.find(x => x.id === id); if (!ev || EVS.busy) return;
+  EVS.busy = id; render();
+  try { const j = await evPost(n === 'x' ? {accion: 'descartar', id} : {accion: 'clasificar', id, numero: +n});
+    if (!j.ok) throw new Error(j.error || 'Error');
+    if (n === 'x') { EVS.list = EVS.list.filter(x => x.id !== id); toast('Evidencia descartada: no cuenta'); }
+    else { const l = linesOf(ev.part).find(x => x.tipo === (n === '1' ? 'staff' : 'grupo')); Object.assign(ev, {estado: 'valida', numero: +n, linea: l ? l.id : ev.linea, linea_nombre: ''}); toast('Evidencia contada en LR' + n + ' ✓'); if (typeof autoLoad === 'function') autoLoad(); }
+  } catch (er) { if (er.pin) { EVS.busy = null; return evPinFail(); } toast('No se pudo guardar: ' + er.message); }
+  EVS.busy = null; render(); });
 document.addEventListener('click', e => { const b = e.target.closest('[data-evr],[data-evp]'); if (!b) return; e.preventDefault(); e.stopPropagation();
   if (b.dataset.evr) return evLoad(true);
   if (b.dataset.evp) { const go = () => { V.evp = b.dataset.evp; V.eve = ''; V.evl = ''; V.view = (D.acts.find(a => a.tipo === 'veces') || {}).id || V.view; V.lrv = 'ev'; render(); }; if (AUTH) go(); else auth().then(ok => ok && go()); } });

@@ -1984,6 +1984,10 @@ div.evc{cursor:default}a.evc:hover{transform:translateY(-2px);box-shadow:0 2px 4
 .evld.sm{width:14px;height:14px;border-width:2px}
 .evcx{gap:0;background:#fff;border-radius:14px;box-shadow:0 4px 14px rgba(30,28,61,.10);overflow:hidden}.evcx>.evc{box-shadow:none;border-radius:0}
 .eva{padding:0 10px 10px;gap:5px;flex-wrap:nowrap}.evab{padding:8px 4px;font-size:12.5px}.evab.x{flex:1.4}
+/* v131: evidencias manuales del staff */
+.evm.tx.man{background:linear-gradient(135deg,#EEF0FF,#F7F7FB);display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:8px}
+.evman{display:inline-flex;align-items:center;gap:6px;background:#4A43AA;color:#fff;font:700 12px/1 system-ui,sans-serif;padding:6px 10px 6px 6px;border-radius:999px}.evman img{width:18px;height:18px}
+.evm.tx.man p{color:#6B7280;font-size:12px}
 </style>
 </head>
 <body>
@@ -2024,15 +2028,25 @@ const SB_URL = 'https://elqqvnhoqdpjjpnbsjgb.supabase.co', SB_KEY = 'sb_publisha
 let AUTO = {};
 const grpCode = () => String((D && D.cfg && D.cfg.grupo) || '');
 /* el conteo automático se suma a la vista: si el staff registró más a mano, se respeta el mayor */
-function applyAuto() { if (!D) return; for (const k in AUTO) { const c = AUTO[k], p = IDX[c.part_ref] = IDX[c.part_ref] || {}, a = p[c.linea_ref] = p[c.linea_ref] || {}; if ((+c.veces || 0) > (+a[c.semana] || 0)) a[c.semana] = String(c.veces); } }
+const LR_SB = 6; /* desde esta semana el conteo de líneas rojas es solo el de Supabase */
+function applyAuto() { if (!D) return; (D.lineas || []).forEach(l => { const a = (IDX[l.p] || {})[l.id]; if (a) for (const s in a) if (+s >= LR_SB) delete a[s]; }); for (const k in AUTO) { const c = AUTO[k], p = IDX[c.part_ref] = IDX[c.part_ref] || {}, a = p[c.linea_ref] = p[c.linea_ref] || {}; if ((+c.veces || 0) > (+a[c.semana] || 0)) a[c.semana] = String(c.veces); } }
 const lrAutoN = (lid, w) => +((AUTO[lid + '|' + w] || {}).veces) || 0;
 const lrManual = (pid, lid, w) => { const r = (D.regs || []).filter(x => x.p === pid && x.a === lid && +x.s === w).pop(); return r ? +r.v || 0 : 0; };
+async function lrSumar(l, w) {
+  if (!(await auth())) return;
+  try {
+    const body = {accion: 'sumar', linea: l.id, semana: w}; if (w === weekNow()) body.fecha = isoToday();
+    const j = await evPost(body), k = l.id + '|' + w, v = +j.veces || 0;
+    if (v > 0) AUTO[k] = Object.assign({linea_ref: l.id, part_ref: l.p, semana: w}, AUTO[k], {veces: v}); else delete AUTO[k];
+    refreshAuto(); render(); toast('Evidencia sumada ✓'); if (typeof evReload === 'function') evReload();
+  } catch (e) { if (e.pin) return evPinFail(); toast(/Failed to fetch|NetworkError|Load failed/i.test(e.message || '') ? 'Para sumar evidencias abre el tablero desde gio-moreno.github.io/jugar-a-ganar' : e.message); }
+}
 async function lrDescontar(l, w, n) {
   if (!(await auth())) return;
   try {
     const j = await evPost({accion: 'descontar', linea: l.id, semana: w}), k = l.id + '|' + w, v = +j.veces || 0;
     if (v > 0) AUTO[k] = Object.assign({}, AUTO[k], {veces: v}); else delete AUTO[k];
-    if (lrManual(l.p, l.id, w) > n) await save(l.p, {[l.id]: n}, w); else { refreshAuto(); render(); }
+    if (w < LR_SB && lrManual(l.p, l.id, w) > n) await save(l.p, {[l.id]: n}, w); else { refreshAuto(); render(); }
     toast('Evidencia descontada ✓'); if (typeof evReload === 'function') evReload();
   } catch (e) { if (e.pin) return evPinFail(); toast(/Failed to fetch|NetworkError|Load failed/i.test(e.message || '') ? 'Esta evidencia llegó por WhatsApp: para descontarla abre el tablero desde gio-moreno.github.io/jugar-a-ganar' : 'No se pudo descontar: ' + e.message); }
 }
@@ -3066,7 +3080,8 @@ function vEvid(w) {
   const card = e => { const tp = evTL[e.tipo] ? e.tipo : 'documento', txt = tp === 'texto', st = e.estado, arch = e.archivo;
     const warn = st === 'pendiente' ? '<span class="evs am">Por clasificar · elige la línea</span>' : st === 'revisar' ? '<span class="evs rd">No reconocida</span>' : '';
     const fw = !txt && arch === 'error' ? '<span class="evw">El archivo no se pudo guardar en Drive</span>' : !txt && arch !== 'subido' ? '<span class="evw">El archivo aún se está subiendo</span>' : '';
-    const thumb = txt ? `<div class="evm tx"><p>${esc(e.texto || '')}</p></div>` : `<div class="evm t-${tp}"><span class="evmi">${EVI[tp]}</span></div>`;
+    const man = e.via === 'staff' && tp === 'texto' && /a mano/i.test(e.texto || '');
+    const thumb = man ? `<div class="evm tx man"><span class="evman">${im('check', 22)}Manual</span><p>${esc(e.texto || '')}</p></div>` : txt ? `<div class="evm tx"><p>${esc(e.texto || '')}</p></div>` : `<div class="evm t-${tp}"><span class="evmi">${EVI[tp]}</span></div>`;
     const body = `${thumb}<span class="evt" title="${evTL[tp]}">${EVI[tp]}</span><div class="evb"><b>${esc(NM[e.part] || e.persona || '')}</b><span>${e.numero ? 'LR' + esc(e.numero) + (e.linea_nombre ? ' · ' + esc(e.linea_nombre) : '') : 'Línea sin identificar'}</span><small>${evFecha(e.fecha)}</small>${warn}${fw}</div>`;
     const th = !txt && e.drive_id ? ` data-th="${esc(e.drive_id)}"` : '';
     const c = !txt && e.drive_url ? `<a class="evc${st !== 'valida' ? ' ' + st : ''}" href="${esc(e.drive_url)}" target="_blank" rel="noopener"${th}>${body}</a>` : `<div class="evc${st !== 'valida' ? ' ' + st : ''}"${th}>${body}</div>`;
@@ -3145,7 +3160,7 @@ function render() {
   document.querySelectorAll('[data-lrv]').forEach(b => b.onclick = () => { V.lrv = b.dataset.lrv; render(); });
   document.querySelectorAll('[data-lne]').forEach(b => b.onclick = () => auth().then(ok => ok && lineBox(b.dataset.lne)));
   document.querySelectorAll('[data-bn]').forEach(b => b.onclick = e => { e.stopPropagation(); const [pid, dd] = b.dataset.bn.split('|'), w = curW(), c = +val(pid, 'bonos', w) || 0, n = Math.max(0, c + +dd); if (n === c) return; save(pid, {bonos: n}, w); });
-  document.querySelectorAll('[data-lc]').forEach(b => b.onclick = () => { const [lid, dd] = b.dataset.lc.split('|'), l = (D.lineas || []).find(x => x.id === lid); if (!l) return; const w = curW(), n = Math.max(0, (+val(l.p, lid, w) || 0) + +dd); if (n === (+val(l.p, lid, w) || 0)) return; if (+dd < 0 && lrAutoN(lid, w) > n) return lrDescontar(l, w, n); save(l.p, {[lid]: n}, w); });
+  document.querySelectorAll('[data-lc]').forEach(b => b.onclick = () => { const [lid, dd] = b.dataset.lc.split('|'), l = (D.lineas || []).find(x => x.id === lid); if (!l) return; const w = curW(), n = Math.max(0, (+val(l.p, lid, w) || 0) + +dd); if (n === (+val(l.p, lid, w) || 0)) return; if (w >= LR_SB) return +dd > 0 ? lrSumar(l, w) : lrDescontar(l, w, n); if (+dd < 0 && lrAutoN(lid, w) > n) return lrDescontar(l, w, n); save(l.p, {[lid]: n}, w); });
   document.querySelectorAll('[data-lrr]').forEach(b => b.onclick = () => { V.lrr = b.dataset.lrr; if (V.lrr === 'custom' && !V.lrf) { V.lrf = Math.max(1, (V.w || weekNow()) - 3); V.lrt = V.w || weekNow(); } render(); });
   document.querySelectorAll('[data-lrf]').forEach(b => b.onchange = () => { V.lrf = +b.value; render(); });
   document.querySelectorAll('[data-lrt]').forEach(b => b.onchange = () => { V.lrt = +b.value; render(); });

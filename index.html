@@ -2087,6 +2087,12 @@ div.evc{cursor:default}a.evc:hover{transform:translateY(-2px);box-shadow:0 2px 4
 .tml .tzs::after{right:1px;width:5px;height:5px;border-width:0 2px 2px 0}
 .tml .tzs select:hover{text-decoration:underline}
 .tml .tzs select{field-sizing:content;width:auto!important;min-width:0!important}
+/* v143: staff en Líneas rojas (no cuenta para el equipo) + remitente en galería */
+.lrstf{grid-column:1/-1;display:flex;align-items:center;gap:10px;margin:14px 2px 0;padding:0 0 6px;border-bottom:1px solid #DDDFE8;color:#1E1C3D}
+.lrstf b{font-size:16px;font-weight:800}
+.lrstf span{font-size:13px;color:#6B6E85;font-weight:500}
+.evb .evrm{color:#B4232A}
+.evb .evrq{color:#8A5A00;font-weight:600}
 </style>
 </head>
 <body>
@@ -2184,7 +2190,7 @@ const N = () => +D.cfg.semanas || 16;
 const start = () => { const [y, m, d] = String(D.cfg.inicio || '').split('-').map(Number); return new Date(y, (m || 1) - 1, d || 1); };
 const today = () => { const t = new Date(); t.setHours(0, 0, 0, 0); return t; };
 const weekNow = () => cl(Math.floor((today() - start()) / 864e5 / 7) + 1, 1, N());
-const active = () => D.parts.filter(p => p.activo && (!V.eq || p.equipo === V.eq));
+const active = () => D.parts.filter(p => p.activo && !p.staff && (!V.eq || p.equipo === V.eq));
 const val = (p, a, s) => ((IDX[p] || {})[a] || {})[s];
 function last(p, a, w) { const m = (IDX[p] || {})[a]; if (!m) return null; let b = null; for (const k in m) { const s = +k; if (s <= w && m[k] !== '' && (b === null || s > b)) b = s; } return b === null ? null : {s: b, v: m[b]}; }
 const metaOf = (p, a) => { const m = p.metas && p.metas[a.id]; return m != null && m !== '' && !isNaN(m) ? +m : a.metaDef; };
@@ -2593,6 +2599,7 @@ function vLR(a, w) {
   const pace = (l, x) => { if (!l.activa || w < x.ws) return {e: 0, d: x.d}; let e = 0; for (let s = x.ws; s <= w; s++) e += x.r * (s < wn ? 1 : s === wn ? wkFrac(s) : 0); return {e, d: x.d}; };
   const perOf = (l, x) => { const k = PW[l.periodo] || 1, g = k === 1 ? Math.max(1, Math.round(x.r)) : Math.max(1, +l.veces || 1); let n = 0; const s0 = k === 1 ? w : Math.max(x.ws, w - ((w - x.ws) % k)); for (let s = s0; s <= w && s < s0 + k; s++) n += +val(l.p, l.id, s) || 0; return {n, g, lab: k === 1 ? 'esta semana' : k === 2 ? 'esta quincena' : 'este mes'}; };
   const people = rowsP.map(({p, m, ls}) => { let E = 0, Dd = 0; ls.filter(l => l.activa).forEach(l => { const x = lnM(l, w), q = pace(l, x); E += q.e; Dd += q.d; }); const pp = E >= .5 ? Math.round(Dd / E * 100) : null; const grp = !ls.length ? 'b' : pp == null ? (Dd > 0 ? 'a' : 'p') : pp >= 80 ? 'a' : pp >= 40 ? 'p' : 'b'; return {p, m, ls, pp, Dd, grp}; });
+  const stQ = D.parts.filter(p => p.activo && p.staff).map(p => { const ls = linesOf(p.id, true).sort((x, y) => (y.tipo === 'staff') - (x.tipo === 'staff')), m = M(p, a, w); let E = 0, Dd = 0; ls.filter(l => l.activa).forEach(l => { const x = lnM(l, w), q = pace(l, x); E += q.e; Dd += q.d; }); const pp = E >= .5 ? Math.round(Dd / E * 100) : null; return {p, m, ls, pp, Dd, grp: 'p'}; }).sort((x, y) => (y.pp ?? -1) - (x.pp ?? -1) || y.Dd - x.Dd || x.p.nombre.localeCompare(y.p.nombre));
   const stat = q => { const {p, ls, pp, Dd} = q;
     const rk = RK[p.id], lv = pp == null ? (ls.length ? (Dd > 0 ? ['spark', 'En camino', 'a'] : ['seed', 'Arrancando', 'z']) : ['lock', 'Sin líneas', 'z']) : pp >= 100 ? ['trophy', 'Imparable', 'g'] : pp >= 80 ? ['rocket', 'En racha', 'g'] : pp >= 40 ? ['spark', 'En camino', 'a'] : ['seed', 'Arrancando', 'r'], st = rk ? ['m' + rk, 'Top ' + rk + ' del grupo'] : lv;
     const act = ls.filter(l => l.activa), xs = act.map(l => ({l, x: lnM(l, w)})), tD = xs.reduce((t, o) => t + o.x.d, 0), tM = xs.reduce((t, o) => t + o.x.meta, 0), ws0 = xs.length ? Math.min(...xs.map(o => o.x.ws)) : 0, wl = xs.filter(o => goalW(o.x));
@@ -2605,11 +2612,11 @@ function vLR(a, w) {
   const card = q => { const {p, ls, pp, Dd} = q;
     const lines = ls.map(l => { const x = lnM(l, w), per = perOf(l, x), full = per.n >= per.g, sk = streak(l, x), tg = l.tipo === 'staff' ? 'Staff' : 'Grupo', fq = `${+l.veces || 1}/${SF[l.periodo] || 'sem'}`, wait = w < x.ws;
       return `<div class="l3r${l.activa ? '' : ' off'}"><button class="l3bar${full ? ' full' : ''}" data-lne="${esc(l.id)}" title="${esc(lnFreq(l))} · ${per.lab}. Toca para ver o editar la línea"><i style="width:${wait ? 0 : Math.min(100, per.n / per.g * 100)}%"></i><span class="l3t ${l.tipo}">${tg}</span><span class="l3f">${fq}</span>${sk >= 2 ? `<span class="l3k">${im('fire', 14)}${sk}</span>` : ''}<b>${wait ? `<em>Inicia S${x.ws}</em>` : `${per.n}<small>/${per.g}</small>`}</b>${full ? im('gstar', 18) : ''}</button><span class="l3s"><button class="l3b mn" data-lc="${esc(l.id)}|-1" ${per.n && !wait ? '' : 'disabled'} title="Restar una evidencia" aria-label="Restar una evidencia de ${esc(NM[p.id])}">−</button><button class="l3b pl" data-lc="${esc(l.id)}|1" ${wait ? 'disabled' : ''} title="Sumar una evidencia" aria-label="Sumar una evidencia de ${esc(NM[p.id])}">+</button></span></div>`; }).join('');
-    const mt = ls.length < 2 ? (ls.some(l => l.tipo === 'grupo') ? 'staff' : 'grupo') : '';
+    const mt = p.staff ? '' : ls.length < 2 ? (ls.some(l => l.tipo === 'grupo') ? 'staff' : 'grupo') : '';
     const miss = mt ? `<div class="l3r"><button class="l3add" data-lne="new|${esc(p.id)}|${mt}">+ Agregar línea ${mt}</button></div>` : '';
     const {rk, lv, st, xs, tD, tM, sw, sn, bs, pc} = stat(q);
     const ft = xs.length ? `<footer class="l3ft"><span title="Avance sobre la meta total del proceso"><b>${pc}%</b>del proceso</span><span title="Evidencias acumuladas de la meta total"><b>${tD}<small>/${tM}</small></b>evidencias</span>${pp == null ? '' : `<span title="Evidencias frente a lo esperado hasta hoy"><b class="c${TLc(pp)}">${pp}%</b>ritmo</span>`}${sn ? `<span title="Semanas con las líneas semanales cumplidas"><b>${sw}<small>/${sn}</small></b>semanas</span>` : ''}${bs ? `<span title="Racha de semanas seguidas"><b>${im('fire', 16)}${bs}</b>racha</span>` : ''}</footer>` : '';
-    return `<article class="lc3 v${lv[2]}"><div class="l3av${rk ? ' r' + rk : ''}"${/seed|lock/.test(st[0]) ? '' : ` title="${st[1]}"`}>${avatar(p)}${/seed|lock/.test(st[0]) ? '' : `<span class="l3lv">${im(st[0], 30)}</span>`}</div><div class="l3c"><div class="l3n"><b>${esc(NM[p.id])}</b>${AUTH ? `<button class="l3ev" data-evp="${esc(p.id)}" title="Ver evidencias de ${esc(NM[p.id])}" aria-label="Ver evidencias de ${esc(NM[p.id])}">${EVI.foto}</button>` : ''}</div>${lines}${miss}</div>${ft}</article>`;
+    return `<article class="lc3 v${lv[2]}"><div class="l3av${rk ? ' r' + rk : ''}"${/seed|lock/.test(st[0]) ? '' : ` title="${st[1]}"`}>${avatar(p)}${/seed|lock/.test(st[0]) ? '' : `<span class="l3lv">${im(st[0], 30)}</span>`}</div><div class="l3c"><div class="l3n"><b>${esc(p.staff ? p.nombre : NM[p.id])}</b>${AUTH ? `<button class="l3ev" data-evp="${esc(p.id)}" title="Ver evidencias de ${esc(NM[p.id])}" aria-label="Ver evidencias de ${esc(NM[p.id])}">${EVI.foto}</button>` : ''}</div>${lines}${miss}</div>${ft}</article>`;
   };
   const RK = {}; people.filter(x => x.Dd > 0).sort((x, y) => (y.pp ?? -1) - (x.pp ?? -1) || y.Dd - x.Dd).slice(0, 3).forEach((x, i) => RK[x.p.id] = i + 1);
   const sorted = people.slice().sort((x, y) => (y.pp ?? -1) - (x.pp ?? -1) || y.Dd - x.Dd || x.p.nombre.localeCompare(y.p.nombre));
@@ -2617,7 +2624,7 @@ function vLR(a, w) {
   const tog = `<span class="lrvt"><button data-lrv="cards" class="${mode === 'cards' ? 'on' : ''}">Tarjetas</button><button data-lrv="pan" class="${mode === 'pan' ? 'on' : ''}">Panorama</button><button data-lrv="ev" class="${mode === 'ev' ? 'on' : ''}"${AUTH ? '' : ' title="Ingresa con el código de staff para ver las evidencias"'}>${AUTH ? '' : '🔒 '}Evidencias</button></span>`;
   const head = `<header class="lrh2">${im('trophy', 30)}<h3>Líneas rojas</h3>${tog}<span class="lrq">${im('check', 20)}<b>${gWk}</b> evidencias esta semana</span>${gp == null ? '' : `<span class="lrq">${im('chartup', 20)}<b>${gp}%</b> ritmo del grupo</span>`}<span class="lrq">${im('gstar', 20)}<b>${ok}/${conL}</b> al día</span>${mode === 'cards' ? `<span class="lrhint"><span class="l3s sm"><b class="l3b mn">−</b><b class="l3b pl">+</b></span> resta o suma evidencias · toca la barra para ver la línea</span>` : ''}</header>`;
   if (mode === 'ev') return `<section class="lrs lns2 lrev">${head}${vEvid(w)}</section>`;
-  if (mode === 'cards') return `<section class="lrs lns2">${head}<div class="lrb lcg2">${sorted.map(card).join('')}</div></section>`;
+  if (mode === 'cards') return `<section class="lrs lns2">${head}<div class="lrb lcg2">${sorted.map(card).join('')}${stQ.length ? `<div class="lrstf">${im('lock', 22)}<b>Staff</b><span>Sus líneas rojas no cuentan para el porcentaje del equipo</span></div>${stQ.map(card).join('')}` : ''}</div></section>`;
   return `<section class="lrs lns2">${head}${lrPan(sorted.map(q => ({...q, ...stat(q)})), w, closed)}</section>`;
 }
 /* ---- LR Panorama: lista + gráficos grupales ---- */
@@ -2802,7 +2809,7 @@ function bonoCard(ps, w) {
 /* ---- v106: estados con "Atrasada", avance parcial, plan vs real, zoom ---- */
 const dIso = s => { const [y, m, d] = String(s || '').split('-').map(Number); return y ? new Date(y, m - 1, d) : null; };
 const toIso = d => { const z = n => String(n).padStart(2, '0'); return `${d.getFullYear()}-${z(d.getMonth() + 1)}-${z(d.getDate())}`; };
-const allAct = () => D.parts.filter(p => p.activo);
+const allAct = () => D.parts.filter(p => p.activo && !p.staff);
 function hProg(h) {
   const nm = String(h.nombre || ''), ps = allAct(), n = ps.length, bm = BM(), tot = ps.reduce((t, p) => t + bonosOf(p.id, N()), 0);
   if (/venta de bonos/i.test(nm)) { const g = n * bm; return g ? {f: tot / g, txt: `${tot}/${g} bonos`} : null; }
@@ -3165,14 +3172,14 @@ function evFecha(f) { const m = String(f || '').match(/(\d{4})-(\d\d)-(\d\d)T(\d
 function vEvid(w) {
   if (!AUTH) return '';
   const k = evDesde() || 'todas'; if (EVS.key !== k && !EVS.loading) setTimeout(() => evLoad(), 0);
-  const ps = active().slice().sort((a, b) => String(NM[a.id]).localeCompare(NM[b.id])), eqs = [...new Set(ps.map(p => p.equipo).filter(Boolean))];
+  const ps = D.parts.filter(p => p.activo && (p.staff || !V.eq || p.equipo === V.eq)).sort((a, b) => (!!a.staff - !!b.staff) || String(NM[a.id]).localeCompare(NM[b.id])), eqs = [...new Set(ps.map(p => p.equipo).filter(Boolean))];
   const eq = V.eve || '', pid = V.evp || '', ln = V.evl || '', s = evSem(), pp = ps.filter(p => !eq || p.equipo === eq);
   if (pid && !pp.some(p => p.id === pid)) V.evp = '';
   const P = V.evp ? D.parts.find(x => x.id === V.evp) : null, myL = P ? linesOf(P.id).sort((x, y) => (y.tipo === 'staff') - (x.tipo === 'staff')) : [];
   const opt = (v, t, cur) => `<option value="${esc(v)}"${String(v) === String(cur) ? ' selected' : ''}>${esc(t)}</option>`;
   const lnOpts = P ? myL.map(l => opt(l.id, (l.tipo === 'staff' ? 'Línea de staff' : 'Línea de grupo') + ' · ' + agWrap(l.desc, 28, 1)[0], ln)).join('') : opt('1', 'LR1', ln) + opt('2', 'LR2', ln);
   const bar = `<div class="evf"><label><span>Mini equipo</span><select class="sel" data-evf="eve">${opt('', 'Todos', eq)}${eqs.map(x => opt(x, x, eq)).join('')}</select></label>
-    <label><span>Persona</span><select class="sel" data-evf="evp">${opt('', 'Todas las personas', V.evp || '')}${pp.map(p => opt(p.id, NM[p.id] || p.nombre, V.evp || '')).join('')}</select></label>
+    <label><span>Persona</span><select class="sel" data-evf="evp">${opt('', 'Todas las personas', V.evp || '')}${pp.map(p => opt(p.id, (p.staff ? p.nombre + ' (staff)' : NM[p.id] || p.nombre), V.evp || '')).join('')}</select></label>
     <label><span>Línea</span><select class="sel" data-evf="evl">${opt('', 'Todas las líneas', ln)}${lnOpts}</select></label>
     <label><span>Semana</span><select class="sel" data-evf="evs">${opt('todas', 'Todas las semanas', s)}${Array.from({length: N()}, (_, i) => opt(i + 1, `Semana ${i + 1}${i + 1 === weekNow() ? ' (actual)' : ''}`, s)).join('')}</select></label>
     <button class="btn evrf" data-evr="1" title="Volver a cargar">↻</button></div>`;
@@ -3189,7 +3196,7 @@ function vEvid(w) {
     const fw = !txt && arch === 'error' ? '<span class="evw">El archivo no se pudo guardar en Drive</span>' : !txt && arch !== 'subido' ? '<span class="evw">El archivo aún se está subiendo</span>' : '';
     const man = e.via === 'staff' && tp === 'texto' && /a mano/i.test(e.texto || '');
     const thumb = man ? `<div class="evm tx man"><span class="evman">${im('check', 22)}Manual</span><p>${esc(e.texto || '')}</p></div>` : txt ? `<div class="evm tx"><p>${esc(e.texto || '')}</p></div>` : `<div class="evm t-${tp}"><span class="evmi">${EVI[tp]}</span></div>`;
-    const body = `${thumb}<span class="evt" title="${evTL[tp]}">${EVI[tp]}</span><div class="evb"><b>${esc(NM[e.part] || e.persona || '')}</b><span>${e.numero ? 'LR' + esc(e.numero) + (e.linea_nombre ? ' · ' + esc(e.linea_nombre) : '') : 'Línea sin identificar'}</span><small>${evFecha(e.fecha)}</small>${warn}${fw}</div>`;
+    const body = `${thumb}<span class="evt" title="${evTL[tp]}">${EVI[tp]}</span><div class="evb">${e.part ? `<b>${esc((D.parts.find(x => x.id === e.part) || {}).staff ? (D.parts.find(x => x.id === e.part).nombre) : NM[e.part] || e.persona || '')}</b>` : `<b class="evrm">${esc(e.remitente || e.persona || 'Remitente desconocido')}</b><small class="evrq">Persona sin identificar</small>`}<span>${e.numero ? 'LR' + esc(e.numero) + (e.linea_nombre ? ' · ' + esc(e.linea_nombre) : '') : 'Línea sin identificar'}</span><small>${evFecha(e.fecha)}</small>${warn}${fw}</div>`;
     const th = !txt && e.drive_id ? ` data-th="${esc(e.drive_id)}"` : '';
     const c = !txt && e.drive_url ? `<a class="evc${st !== 'valida' ? ' ' + st : ''}" href="${esc(e.drive_url)}" target="_blank" rel="noopener"${th}>${body}</a>` : `<div class="evc${st !== 'valida' ? ' ' + st : ''}"${th}>${body}</div>`;
     if (st !== 'pendiente' && st !== 'revisar') return c;
@@ -3589,7 +3596,7 @@ function hitoBox(key) {
   <div class="hm2"><label class="lb">Fecha<input class="in" type="date" id="hmf" value="${esc(h.fecha)}"></label><label class="lb">Termina (opcional)<input class="in" type="date" id="hmfin" value="${esc(h.fin || '')}"></label></div>
   <div class="hm2"><label class="lb">Hora (opcional)<input class="in" type="time" id="hmh" value="${esc(h.hora || '')}"></label><label class="lb">Lugar o enlace (opcional)<input class="in" id="hml" value="${esc(h.lugar || '')}" placeholder="Ej: Zoom o dirección"></label></div>
   <label class="lb">Detalle (opcional)<textarea class="in" id="hmnt" rows="2" placeholder="Qué hay que hacer o llevar">${esc(h.nota || '')}</textarea></label>
-  <div class="lb">Responsables<div class="hrs">${['Todos'].concat([...new Set(D.parts.filter(p => p.activo).map(p => p.equipo).filter(Boolean))]).map(x => `<button type="button" data-rs="${esc(x)}" class="st${resL(h.responsable).some(y => nrm(y) === nrm(x)) ? ' on' : ''}">${x === 'Todos' ? im('bull', 18) : ''}${esc(x)}</button>`).join('')}${D.parts.filter(p => p.activo).map(p => `<button type="button" data-rs="${esc(NM[p.id])}" class="${resL(h.responsable).some(y => nrm(y) === nrm(NM[p.id])) ? 'on' : ''}">${avatar(p)}${esc(NM[p.id])}</button>`).join('')}</div></div>
+  <div class="lb">Responsables<div class="hrs">${['Todos'].concat([...new Set(D.parts.filter(p => p.activo).map(p => p.equipo).filter(Boolean))]).map(x => `<button type="button" data-rs="${esc(x)}" class="st${resL(h.responsable).some(y => nrm(y) === nrm(x)) ? ' on' : ''}">${x === 'Todos' ? im('bull', 18) : ''}${esc(x)}</button>`).join('')}${D.parts.filter(p => p.activo && !p.staff).map(p => `<button type="button" data-rs="${esc(NM[p.id])}" class="${resL(h.responsable).some(y => nrm(y) === nrm(NM[p.id])) ? 'on' : ''}">${avatar(p)}${esc(NM[p.id])}</button>`).join('')}</div></div>
   <div class="lb">Imagen<div class="hico">${HICO.map(k => `<button type="button" data-ic="${k}" class="${k === h.icono ? 'on' : ''}" aria-label="${k}">${im(k, 30)}</button>`).join('')}</div></div>
   <label class="lnchk"><input type="checkbox" id="hmd"${String(h.estado).toLowerCase() === 'hecho' ? ' checked' : ''}> Ya se realizó</label>
   <div class="row">${h.id ? '<button class="btn dangerl" id="hmx">Borrar</button>' : ''}<button class="btn" id="hmc">Cancelar</button><button class="btn pri" id="hms">Guardar</button></div></div>`;

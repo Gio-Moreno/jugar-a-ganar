@@ -2123,6 +2123,44 @@ div.evc{cursor:default}a.evc:hover{transform:translateY(-2px);box-shadow:0 2px 4
 .lpw i em{margin:0;text-align:left}
 .lpw i span{grid-column:2;text-align:right}
 @media screen and (max-width:860px){.lph,.lpl{grid-template-columns:18px 34px minmax(0,1fr) 84px 30px!important}.lph span:nth-child(5),.lpl>:nth-child(6){display:revert!important}.lph span:nth-child(6),.lpl>:nth-child(7){display:none!important}}
+/* v148: Panorama · una tarjeta por persona con sus líneas como barras */
+.lpqh,.lpq{display:grid;grid-template-columns:22px 40px minmax(110px,160px) minmax(0,1fr) 54px 34px;align-items:center;gap:10px}
+.lpqh{font-size:10.5px;font-weight:700;color:var(--mut);text-transform:uppercase;letter-spacing:.04em;padding:0 10px 6px;border-bottom:1px solid var(--line);width:100%;box-sizing:border-box}
+.lpqh>span:nth-child(3){text-align:left}.lpqh>span:nth-child(n+5){text-align:center}
+.lpqhl,.lpli{display:grid;grid-template-columns:30px minmax(0,1fr) 104px 96px;align-items:center;gap:8px}
+.lpqhl span{text-align:left}
+.lpls{gap:6px;padding-top:8px}
+.lpq{background:#fff;border-radius:12px;padding:8px 10px;box-shadow:0 1px 2px rgba(20,18,60,.06),0 2px 8px rgba(20,18,60,.05);flex:0 0 auto;min-height:0}
+.lpq.t1{background:linear-gradient(90deg,#FFF8E1,#fff 40%)}
+.lpq .lpk{font-size:12px;font-weight:700;color:#8A8DA3;text-align:center}
+.lpq .lpa{width:40px;height:40px}
+.lpid{display:flex;flex-direction:column;gap:5px;min-width:0}
+.lpid .lpnm{font-size:14.5px;font-weight:500!important;color:#1E1C3D}
+.lpps{display:flex;align-items:center;gap:6px}
+.lpps .lpb{flex:1;height:5px;max-width:70px}
+.lpps small{font-size:11px;color:#6B6E85;white-space:nowrap}.lpps small b{color:#1E1C3D;font-weight:700}
+.lplns{display:flex;flex-direction:column;gap:4px;min-width:0;padding-left:10px;border-left:1px solid #ECEDF3}
+.lpli em{font-style:normal;font-size:10px;font-weight:800;text-align:center;border-radius:6px;padding:2px 0;color:#fff}
+.lpli em.st{background:#1E1C3D}.lpli em.gr{background:#E11D48}
+.lplnm{font-size:12.5px;color:#3B3960;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.lpwk,.lptt{display:flex;align-items:center;gap:6px;font-variant-numeric:tabular-nums}
+.lpwb,.lptb{flex:1;height:7px;border-radius:99px;background:#ECEDF3;overflow:hidden}
+.lpwb i,.lptb i{display:block;height:100%;border-radius:99px}
+.lpwb i{background:linear-gradient(90deg,#6C63FF,#4A43AA)}
+.lpwk.ok .lpwb i{background:linear-gradient(90deg,#F4B300,#F59E0B)}
+.lptb i{background:#9CA3C7}
+.lpwk b,.lptt b{font-size:12.5px;font-weight:700;color:#1E1C3D;min-width:30px;text-align:right}
+.lpwk b small,.lptt b small{font-weight:500;color:#9095AD;font-size:10.5px}
+.lpwl{font-size:9.5px;color:#9095AD;width:22px}
+.lpwk.ok img,.lpwk.ok svg{width:14px;height:14px}
+.lpwk>img,.lpwk>svg,.lpwk>span.im{flex:0 0 22px}
+.lpwk.na small{font-size:11px;color:#9095AD}
+.lprt{text-align:center}.lprt em{font-style:normal;font-size:12px;font-weight:700;padding:3px 7px;border-radius:99px}
+.lprt em.cg{background:#DCFCE7;color:#15803D}.lprt em.ca{background:#FEF3C7;color:#B45309}.lprt em.cr{background:#FEE2E2;color:#B91C1C}
+.lprc{text-align:center;font-weight:700;font-size:13px;display:flex;align-items:center;justify-content:center;gap:2px}
+.lprc small,.lprt small{color:#9095AD}
+@media screen and (max-width:860px){.lpqh,.lpq{grid-template-columns:30px minmax(0,1fr) 44px;gap:6px}.lpqh>span:nth-child(1),.lpqh>span:nth-child(2),.lpqh>span:nth-child(3),.lpqh>.lpqhl,.lpqh>span:last-child{display:none}.lpq .lpk{display:none}.lpq>.lpid{grid-column:2}.lpq>.lprt{grid-column:3;grid-row:1}.lpq>.lplns{grid-column:1/-1;border-left:0;padding-left:0}.lpq>.lprc{display:none}.lpqhl,.lpli{grid-template-columns:30px minmax(0,1fr) 92px 84px;gap:6px}}
+@media screen and (max-width:860px){.lpqh{display:none!important}.lpq{grid-template-columns:40px minmax(0,1fr) 54px!important}.lpq>.lpa{grid-column:1;grid-row:1}.lpq>.lpid{grid-column:2;grid-row:1}.lpq>.lprt{grid-column:3;grid-row:1}.lpq>.lplns{grid-column:1/-1;grid-row:2}.lpqhl,.lpli{grid-template-columns:30px minmax(0,1fr) 86px 76px!important}.lpps .lpb{max-width:none}}
 </style>
 </head>
 <body>
@@ -2655,14 +2693,17 @@ function vLR(a, w) {
   const head = `<header class="lrh2">${im('trophy', 30)}<h3>Líneas rojas</h3>${tog}<span class="lrq">${im('check', 20)}<b>${gWk}</b> evidencias esta semana</span>${gp == null ? '' : `<span class="lrq">${im('chartup', 20)}<b>${gp}%</b> ritmo del grupo</span>`}<span class="lrq">${im('gstar', 20)}<b>${ok}/${conL}</b> al día</span>${mode === 'cards' ? `<span class="lrhint"><span class="l3s sm"><b class="l3b mn">−</b><b class="l3b pl">+</b></span> resta o suma evidencias · toca la barra para ver la línea</span>` : ''}</header>`;
   if (mode === 'ev') return `<section class="lrs lns2 lrev">${head}${vEvid(w)}</section>`;
   if (mode === 'cards') return `<section class="lrs lns2">${head}<div class="lrb lcg2">${sorted.map(card).join('')}${stQ.length ? `<div class="lrstf">${im('lock', 22)}<b>Staff</b><span>Sus líneas rojas no cuentan para el porcentaje del equipo</span></div>${stQ.map(card).join('')}` : ''}</div></section>`;
-  return `<section class="lrs lns2">${head}${lrPan(sorted.map(q => ({...q, ...stat(q), wk: q.ls.filter(l => l.activa && w >= lnM(l, w).ws).map(l => ({t: l.tipo, ...perOf(l, lnM(l, w))}))})), w, closed)}</section>`;
+  return `<section class="lrs lns2">${head}${lrPan(sorted.map(q => ({...q, ...stat(q), wk: q.ls.filter(l => l.activa && w >= lnM(l, w).ws).map(l => ({id: l.id, t: l.tipo, ...perOf(l, lnM(l, w))}))})), w, closed)}</section>`;
 }
 /* ---- LR Panorama: lista + gráficos grupales ---- */
 function lrPan(P, w, closed) {
   const ring = (v, sz, sw, c1, c2, id) => { const r = (sz - sw) / 2, C = 2 * Math.PI * r, f = Math.max(0, Math.min(1, v / 100)); return `<svg viewBox="0 0 ${sz} ${sz}" class="lpr"><defs><linearGradient id="${id}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${c1}"/><stop offset="1" stop-color="${c2}"/></linearGradient></defs><circle cx="${sz / 2}" cy="${sz / 2}" r="${r}" fill="none" stroke="#ECEDF3" stroke-width="${sw}"/><circle cx="${sz / 2}" cy="${sz / 2}" r="${r}" fill="none" stroke="url(#${id})" stroke-width="${sw}" stroke-linecap="round" stroke-dasharray="${C * f} ${C}" transform="rotate(-90 ${sz / 2} ${sz / 2})"/></svg>`; };
   // lista
-  const rows = P.map((q, i) => `<div class="lpl${q.rk ? ' t' + q.rk : ''}"><span class="lpk">${q.rk ? im('m' + q.rk, 22) : i + 1}</span><span class="l3av lpa${q.rk ? ' r' + q.rk : ''}">${avatar(q.p)}</span><b class="lpnm">${esc(NM[q.p.id])}</b><span class="lpb"><i style="width:${Math.min(100, q.pc)}%"></i></span><span class="lpv">${q.pc}%</span><span class="lpw">${(q.wk || []).length ? q.wk.map(x => `<i class="${x.n >= x.g ? 'ok' : ''}" title="${x.t === 'staff' ? 'Línea del staff' : 'Línea del grupo'} · ${x.n} de ${x.g} ${x.lab}"><em>LR${x.t === 'staff' ? 1 : 2}</em><span><b>${x.n}</b><small>/${x.g}</small></span></i>`).join('') : '<small>—</small>'}</span><span class="lpw lpt2">${q.xs.length ? q.xs.map(o => `<i class="${o.x.meta && o.x.d >= o.x.meta ? 'ok' : ''}" title="${o.l.tipo === 'staff' ? 'Línea del staff' : 'Línea del grupo'} · ${o.x.d} de ${o.x.meta} en todo el proceso"><em>LR${o.l.tipo === 'staff' ? 1 : 2}</em><span><b>${o.x.d}</b><small>/${o.x.meta}</small></span></i>`).join('') : '<small>—</small>'}</span><span class="lpv">${q.pp == null ? '<small>—</small>' : `<em class="c${TLc(q.pp)}">${q.pp}%</em>`}</span><span class="lpv">${q.bs ? im('fire', 15) + q.bs : '<small>—</small>'}</span></div>`).join('');
-  const list = `<div class="lpc lpL"><div class="lph"><span></span><span></span><span>Entrenado</span><span>Proceso</span><span title="Evidencias de esta semana por línea (quincena o mes si la línea es de ese periodo)">Semana</span><span title="Evidencias acumuladas de la meta total del proceso">Total</span><span>Ritmo</span><span>Racha</span></div><div class="lpls">${rows}</div></div>`;
+  const PL = {dia: 'sem', semana: 'sem', quincena: '15 d', mes: 'mes'};
+  const lnRow = (q, o) => { const k = q.wk.find(z => z.id === o.l.id), st = o.l.tipo === 'staff', wf = k ? Math.min(100, k.n / Math.max(1, k.g) * 100) : 0, ok = k && k.n >= k.g, tf = o.x.meta ? Math.min(100, o.x.d / o.x.meta * 100) : 0;
+    return `<div class="lpli" title="${esc(lnFreq(o.l))}"><em class="${st ? 'st' : 'gr'}">LR${st ? 1 : 2}</em><span class="lplnm">${esc(o.l.nombre || agWrap(o.l.desc, 22, 1)[0])}</span>${k ? `<span class="lpwk${ok ? ' ok' : ''}" title="${k.n} de ${k.g} ${k.lab}"><span class="lpwb"><i style="width:${wf}%"></i></span><b>${k.n}<small>/${k.g}</small></b>${ok ? im('gstar', 14) : `<small class="lpwl">${PL[o.l.periodo] || 'sem'}</small>`}</span>` : '<span class="lpwk na"><small>Aún no inicia</small></span>'}<span class="lptt" title="${o.x.d} de ${o.x.meta} evidencias en todo el proceso"><span class="lptb"><i style="width:${tf}%"></i></span><b>${o.x.d}<small>/${o.x.meta}</small></b></span></div>`; };
+  const rows = P.map((q, i) => `<div class="lpq${q.rk ? ' t' + q.rk : ''}"><span class="lpk">${q.rk ? im('m' + q.rk, 22) : i + 1}</span><span class="l3av lpa${q.rk ? ' r' + q.rk : ''}">${avatar(q.p)}</span><div class="lpid"><b class="lpnm">${esc(NM[q.p.id])}</b><span class="lpps"><span class="lpb"><i style="width:${Math.min(100, q.pc)}%"></i></span><small><b>${q.pc}%</b> del proceso</small></span></div><div class="lplns">${q.xs.length ? q.xs.map(o => lnRow(q, o)).join('') : '<span class="mut">Sin líneas activas</span>'}</div><span class="lprt">${q.pp == null ? '<small>—</small>' : `<em class="c${TLc(q.pp)}">${q.pp}%</em>`}</span><span class="lprc">${q.bs ? im('fire', 16) + q.bs : '<small>—</small>'}</span></div>`).join('');
+  const list = `<div class="lpc lpL"><div class="lpqh"><span></span><span></span><span>Entrenado</span><div class="lpqhl"><span></span><span>Línea roja</span><span title="Evidencias de esta semana (o de la quincena / mes si la línea es de ese periodo)">Esta semana</span><span title="Evidencias de todo el proceso frente a la meta">Total proceso</span></div><span title="Evidencias frente a lo esperado hasta hoy">Ritmo</span><span title="Semanas seguidas cumpliendo la meta semanal">Racha</span></div><div class="lpls">${rows}</div></div>`;
   // avance grupal
   const tD = P.reduce((t, q) => t + q.tD, 0), tM = P.reduce((t, q) => t + q.tM, 0), gpc = tM ? Math.round(tD / tM * 100) : 0;
   let E = 0, Dd = 0; P.forEach(q => { if (q.pp != null) { E += q.Dd * 100 / Math.max(1, q.pp); Dd += q.Dd; } }); const grit = E ? Math.round(Dd / E * 100) : null;

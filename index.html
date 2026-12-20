@@ -3184,10 +3184,14 @@ function agendaSvg(A) {
   ${o}<image href="${LOGO}" x="${W / 2 - 330}" y="${H - 82}" width="44" height="44"/>${T(W / 2 + 22, H - 50, 24, 700, '#8A89A3', (A.tipo === 'equipo' ? '¡Vamos, equipo! Juntos jugamos a ganar · ' + A.grupo : 'Envía tu evidencia al grupo · ' + A.grupo + ' Jugar a Ganar'), 'middle')}</svg>`;
 }
 async function agendaPng(svg, name, share) {
-  const W = +svg.match(/width="(\d+)"/)[1], H = +svg.match(/height="(\d+)"/)[1], img = new Image();
-  await new Promise((ok, ko) => { img.onload = ok; img.onerror = ko; img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg); });
-  const c = document.createElement('canvas'); c.width = W; c.height = H; c.getContext('2d').drawImage(img, 0, 0, W, H);
-  const blob = await new Promise(r => c.toBlob(r, 'image/png')), file = new File([blob], name, {type: 'image/png'});
+  const W = +svg.match(/width="(\d+)"/)[1], H = +svg.match(/height="(\d+)"/)[1];
+  // v154: primero con Blob URL (sin límite de tamaño de URL); si falla, data URL
+  const draw = async src => { const img = new Image(); await new Promise((ok, ko) => { img.onload = ok; img.onerror = () => ko(new Error('la imagen no cargó')); img.src = src; });
+    const c = document.createElement('canvas'); c.width = W; c.height = H; c.getContext('2d').drawImage(img, 0, 0, W, H); const b = await new Promise(r => c.toBlob(r, 'image/png')); if (!b) throw new Error('lienzo vacío'); return b; };
+  let blob = null, u = null;
+  try { u = URL.createObjectURL(new Blob([svg], {type: 'image/svg+xml;charset=utf-8'})); blob = await draw(u); } catch (e) { blob = null; } finally { if (u) URL.revokeObjectURL(u); }
+  if (!blob) blob = await draw('data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg));
+  const file = new File([blob], name, {type: 'image/png'});
   let dl = null; try { dl = window.claude && window.claude.use ? await window.claude.use('downloads') : null; } catch (e) { dl = null; }
   if (dl) { try { await dl.save({filename: name, data: blob}); } catch (e) { if (e && e.code !== 'declined') toast('No se pudo guardar la imagen'); } return; }
   if (share && navigator.canShare && navigator.canShare({files: [file]})) { try { await navigator.share({files: [file], title: name}); return; } catch (e) { if (e && e.name === 'AbortError') return; } }
@@ -3464,7 +3468,15 @@ document.addEventListener('click', e => {
 async function domPng(el, name, o) {
   const W = Math.ceil(el.offsetWidth), H0 = Math.ceil(el.offsetHeight), clone = el.cloneNode(true);
   const src = [el, ...el.querySelectorAll('*')], dst = [clone, ...clone.querySelectorAll('*')];
-  src.forEach((x, i) => { const c = getComputedStyle(x), d = dst[i]; if (!d || !d.style) return; let t = ''; for (let k = 0; k < c.length; k++) { const n = c[k]; t += n + ':' + c.getPropertyValue(n) + ';'; } d.setAttribute('style', t + 'animation:none;transition:none;'); d.removeAttribute('class'); });
+  // solo las propiedades que difieren del estilo por defecto de cada etiqueta (la imagen pesa ~10 veces menos)
+  const dbox = document.createElement('div'); dbox.style.cssText = 'all:initial;position:fixed;left:-99999px;top:0'; document.body.appendChild(dbox); const DEF = {};
+  const defOf = (tag, ns) => { const k = (ns || '') + tag; if (DEF[k]) return DEF[k]; const e = ns ? document.createElementNS(ns, tag) : document.createElement(tag); dbox.appendChild(e); const c = getComputedStyle(e), m = {}; for (let i = 0; i < c.length; i++) m[c[i]] = c.getPropertyValue(c[i]); e.remove(); return DEF[k] = m; };
+  const pcs = new Map(src.map(x => [x, getComputedStyle(x)])), INH = new Set(['color','font-family','font-size','font-style','font-variant','font-weight','font-stretch','font-feature-settings','font-kerning','font-optical-sizing','font-variation-settings','font-size-adjust','font-synthesis','font-palette','line-height','letter-spacing','word-spacing','text-align','text-indent','text-transform','text-shadow','white-space','white-space-collapse','text-wrap','text-wrap-mode','visibility','cursor','direction','writing-mode','text-rendering','-webkit-font-smoothing','list-style-type','list-style-position','list-style-image','quotes','tab-size','hyphens','overflow-wrap','word-break','text-align-last','-webkit-text-fill-color','-webkit-text-stroke-color','-webkit-text-stroke-width','caret-color','color-scheme','fill','stroke','stroke-width','stroke-linecap','stroke-linejoin','fill-opacity','stroke-opacity','paint-order','text-anchor','dominant-baseline','font-variant-numeric','font-variant-ligatures','font-variant-caps','font-variant-east-asian','font-variant-alternates','font-variant-position','text-underline-position','text-decoration-skip-ink','orphans','widows','border-collapse','border-spacing','empty-cells','caption-side','pointer-events','user-select','-webkit-user-select','image-rendering','text-size-adjust','-webkit-text-size-adjust','forced-color-adjust','print-color-adjust','-webkit-print-color-adjust','math-depth','math-style','ruby-position','text-emphasis-color','text-emphasis-position','text-emphasis-style','hyphenate-character','-webkit-locale','-webkit-highlight','-webkit-tap-highlight-color','-webkit-rtl-ordering','-webkit-text-security','-webkit-line-break','-webkit-user-modify','-webkit-border-horizontal-spacing','-webkit-border-vertical-spacing','shape-rendering','color-rendering','color-interpolation','color-interpolation-filters','clip-rule','fill-rule','marker-start','marker-mid','marker-end','stroke-dasharray','stroke-dashoffset','stroke-miterlimit','font-language-override','text-spacing-trim','text-autospace','interpolate-size']);
+  const DV = defOf('div', '');
+  src.forEach((x, i) => { const c = pcs.get(x), d = dst[i]; if (!d || !d.style) return; const df = defOf(x.localName, x.namespaceURI === 'http://www.w3.org/2000/svg' ? x.namespaceURI : ''); let t = '';
+    for (let k = 0; k < c.length; k++) { const n = c[k]; if (n.startsWith('animation') || n.startsWith('transition') || n.startsWith('view-timeline') || n.startsWith('scroll-timeline')) continue; const v = c.getPropertyValue(n); const pv = i && x.parentElement ? pcs.get(x.parentElement) : null; if (pv && INH.has(n) && pv.getPropertyValue(n) === v && df[n] === DV[n]) continue; if (v !== df[n] || (!i && /^(font|color|line-height)/.test(n)) || /^(display|width|height|box-sizing)$/.test(n)) t += n + ':' + v + ';'; }
+    d.setAttribute('style', t); d.removeAttribute('class'); });
+  dbox.remove();
   Object.assign(clone.style, {width: W + 'px', margin: '0', boxSizing: 'border-box', flex: 'none', maxHeight: 'none'});
   if (o.unscroll) { clone.style.height = 'auto'; clone.style.minHeight = '0';
     [clone, ...clone.querySelectorAll('*')].forEach(x => { if (/auto|scroll/.test(x.style.overflowY)) { x.style.overflow = 'visible'; x.style.height = 'auto'; x.style.maxHeight = 'none'; x.style.flex = 'none'; } if (x.style.position === 'sticky') x.style.position = 'static'; }); }
@@ -3484,7 +3496,7 @@ document.addEventListener('click', e => { const b = e.target.closest('[data-pdl]
   const sw = LRW || weekNow(), nm = `${grpCode()}_lineas-rojas_${k === 'lista' ? 'tabla' : 'resumen'}_semana-${sw}.png`;
   b.disabled = true; toast('Creando la imagen…');
   domPng(el, nm, {unscroll: k === 'lista', title: `${grpCode()} · Líneas rojas`, sub: `Semana ${sw} · ${hFecha(isoToday())}`})
-    .catch(er => { console.warn(er); toast('No se pudo crear la imagen'); }).finally(() => { b.disabled = false; });
+    .catch(er => { console.warn(er); toast('No se pudo crear la imagen' + (er && er.message ? ' (' + er.message + ')' : er && er.type ? ' (' + er.type + ')' : '')); }).finally(() => { b.disabled = false; });
 });
 
 function stage(w, bl) {

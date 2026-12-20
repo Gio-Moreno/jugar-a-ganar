@@ -3191,6 +3191,9 @@ async function agendaPng(svg, name, share) {
   let blob = null, u = null;
   try { u = URL.createObjectURL(new Blob([svg], {type: 'image/svg+xml;charset=utf-8'})); blob = await draw(u); } catch (e) { blob = null; } finally { if (u) URL.revokeObjectURL(u); }
   if (!blob) blob = await draw('data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg));
+  return savePng(blob, name, share);
+}
+async function savePng(blob, name, share) {
   const file = new File([blob], name, {type: 'image/png'});
   let dl = null; try { dl = window.claude && window.claude.use ? await window.claude.use('downloads') : null; } catch (e) { dl = null; }
   if (dl) { try { await dl.save({filename: name, data: blob}); } catch (e) { if (e && e.code !== 'declined') toast('No se pudo guardar la imagen'); } return; }
@@ -3487,10 +3490,13 @@ async function domPng(el, name, o) {
   wrap.appendChild(clone);
   const box = document.createElement('div'); box.style.cssText = 'position:fixed;left:-99999px;top:0;'; box.appendChild(wrap); document.body.appendChild(box);
   const WW = Math.ceil(wrap.getBoundingClientRect().width), HH = Math.ceil(wrap.getBoundingClientRect().height) + 2; box.remove();
+  const viaH2C = async () => { await loadH2C(); box.style.cssText = 'position:absolute;left:0;top:0;z-index:-9999;pointer-events:none'; document.body.appendChild(box);
+    try { const cv = await window.html2canvas(wrap, {scale: 2, backgroundColor: o.bg || '#F3F4F8', logging: false, useCORS: true, width: WW, height: HH, windowWidth: Math.max(WW, innerWidth)}); const b = await new Promise(r => cv.toBlob(r, 'image/png')); if (!b) throw new Error('lienzo vacío'); return savePng(b, name, false); } finally { box.remove(); } };
   const html = new XMLSerializer().serializeToString(wrap);
   const sc = 2, svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${WW * sc}" height="${HH * sc}" viewBox="0 0 ${WW} ${HH}"><rect width="${WW}" height="${HH}" fill="${o.bg || '#F3F4F8'}"/><foreignObject x="0" y="0" width="${WW}" height="${HH}">${html.replace(/^<div /, '<div xmlns="http://www.w3.org/1999/xhtml" ')}</foreignObject></svg>`;
-  await agendaPng(svg, name, false);
+  try { await agendaPng(svg, name, false); } catch (e) { console.warn('SVG falló, uso html2canvas', e); await viaH2C(); }
 }
+function loadH2C() { if (window.html2canvas) return Promise.resolve(); return new Promise((ok, ko) => { const sc = document.createElement('script'); sc.src = 'https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js'; sc.onload = ok; sc.onerror = () => ko(new Error('no se pudo cargar el generador de imágenes')); document.head.appendChild(sc); }); }
 document.addEventListener('click', e => { const b = e.target.closest('[data-pdl]'); if (!b) return; e.preventDefault();
   const k = b.dataset.pdl, el = document.querySelector(k === 'lista' ? '.lpn .lpL' : '.lpn .lpt'); if (!el) return;
   const sw = LRW || weekNow(), nm = `${grpCode()}_lineas-rojas_${k === 'lista' ? 'tabla' : 'resumen'}_semana-${sw}.png`;

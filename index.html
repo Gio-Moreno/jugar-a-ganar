@@ -2181,6 +2181,11 @@ div.evc{cursor:default}a.evc:hover{transform:translateY(-2px);box-shadow:0 2px 4
 .lpls>.lpqh{margin:0 2px 2px}
 .lpls>.lpqh{width:auto!important}
 .lpq .lpa{display:grid!important;place-items:center;box-sizing:border-box;padding:3px!important}.lpq .lpa>.ava,.lpq .lpa>img{width:100%!important;height:100%!important;margin:0!important;box-sizing:border-box}
+/* v153: descargar tabla / tarjetas del Panorama */
+.lrdl{margin-left:auto;display:flex;gap:6px}
+.lrdb{display:inline-flex;align-items:center;gap:5px;font:600 12px/1 inherit;font-family:inherit;color:#4A43AA;background:#F1F0FF;border:0;border-radius:99px;padding:7px 12px;cursor:pointer}
+.lrdb:hover{background:#E4E2FF}.lrdb:disabled{opacity:.5;cursor:wait}
+@media print{.lrdl{display:none}}
 </style>
 </head>
 <body>
@@ -2667,8 +2672,9 @@ function lrRange(w) {
   if (r === 'custom') { const a = cl(+V.lrf || 1, 1, n), b = cl(+V.lrt || w, 1, n); return a <= b ? [a, b] : [b, a]; }
   return [1, n];
 }
+let LRW = 0;
 function vLR(a, w) {
-  const ps = active();
+  LRW = w; const ps = active();
   const pen = '<svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M4 20h4L19 9l-4-4L4 16z"/></svg>';
   const wn = weekNow(), closed = s => s < wn;
   const goalW = x => x.r >= 1 ? Math.round(x.r) : 0;
@@ -2710,7 +2716,7 @@ function vLR(a, w) {
   const sorted = people.slice().sort((x, y) => (y.pp ?? -1) - (x.pp ?? -1) || y.Dd - x.Dd || x.p.nombre.localeCompare(y.p.nombre));
   const gp = gE ? Math.round(gD / gE * 100) : null, mode = V.lrv === 'pan' ? 'pan' : V.lrv === 'ev' && AUTH ? 'ev' : 'cards';
   const tog = `<span class="lrvt"><button data-lrv="cards" class="${mode === 'cards' ? 'on' : ''}">Tarjetas</button><button data-lrv="pan" class="${mode === 'pan' ? 'on' : ''}">Panorama</button><button data-lrv="ev" class="${mode === 'ev' ? 'on' : ''}"${AUTH ? '' : ' title="Ingresa con el código de staff para ver las evidencias"'}>${AUTH ? '' : '🔒 '}Evidencias</button></span>`;
-  const head = `<header class="lrh2">${im('trophy', 30)}<h3>Líneas rojas</h3>${tog}<span class="lrq">${im('check', 20)}<b>${gWk}</b> evidencias esta semana</span>${gp == null ? '' : `<span class="lrq">${im('chartup', 20)}<b>${gp}%</b> ritmo del grupo</span>`}<span class="lrq">${im('gstar', 20)}<b>${ok}/${conL}</b> al día</span>${mode === 'cards' ? `<span class="lrhint"><span class="l3s sm"><b class="l3b mn">−</b><b class="l3b pl">+</b></span> resta o suma evidencias · toca la barra para ver la línea</span>` : ''}</header>`;
+  const head = `<header class="lrh2">${im('trophy', 30)}<h3>Líneas rojas</h3>${tog}<span class="lrq">${im('check', 20)}<b>${gWk}</b> evidencias esta semana</span>${gp == null ? '' : `<span class="lrq">${im('chartup', 20)}<b>${gp}%</b> ritmo del grupo</span>`}<span class="lrq">${im('gstar', 20)}<b>${ok}/${conL}</b> al día</span>${mode === 'cards' ? `<span class="lrhint"><span class="l3s sm"><b class="l3b mn">−</b><b class="l3b pl">+</b></span> resta o suma evidencias · toca la barra para ver la línea</span>` : mode === 'pan' ? `<span class="lrdl"><button class="lrdb" data-pdl="lista" title="Descargar la tabla como imagen"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg>Tabla</button><button class="lrdb" data-pdl="tarjetas" title="Descargar las cuatro tarjetas en una imagen"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg>Tarjetas</button></span>` : ''}</header>`;
   if (mode === 'ev') return `<section class="lrs lns2 lrev">${head}${vEvid(w)}</section>`;
   if (mode === 'cards') return `<section class="lrs lns2">${head}<div class="lrb lcg2">${sorted.map(card).join('')}${stQ.length ? `<div class="lrstf">${im('lock', 22)}<b>Staff</b><span>Sus líneas rojas no cuentan para el porcentaje del equipo</span></div>${stQ.map(card).join('')}` : ''}</div></section>`;
   return `<section class="lrs lns2">${head}${lrPan(sorted.map(q => ({...q, ...stat(q), wk: q.ls.filter(l => l.activa && w >= lnM(l, w).ws).map(l => ({id: l.id, t: l.tipo, ...perOf(l, lnM(l, w))}))})), w, closed)}</section>`;
@@ -3453,6 +3459,33 @@ document.addEventListener('click', e => {
   if ('acc' in b.dataset) V.acc = b.dataset.acc; else V.acp = b.dataset.acp;
   render();
 }, true);
+
+/* ===== v153: descargar partes del tablero como imagen (DOM → SVG foreignObject → PNG) ===== */
+async function domPng(el, name, o) {
+  const W = Math.ceil(el.offsetWidth), H0 = Math.ceil(el.offsetHeight), clone = el.cloneNode(true);
+  const src = [el, ...el.querySelectorAll('*')], dst = [clone, ...clone.querySelectorAll('*')];
+  src.forEach((x, i) => { const c = getComputedStyle(x), d = dst[i]; if (!d || !d.style) return; let t = ''; for (let k = 0; k < c.length; k++) { const n = c[k]; t += n + ':' + c.getPropertyValue(n) + ';'; } d.setAttribute('style', t + 'animation:none;transition:none;'); d.removeAttribute('class'); });
+  Object.assign(clone.style, {width: W + 'px', margin: '0', boxSizing: 'border-box', flex: 'none', maxHeight: 'none'});
+  if (o.unscroll) { clone.style.height = 'auto'; clone.style.minHeight = '0';
+    [clone, ...clone.querySelectorAll('*')].forEach(x => { if (/auto|scroll/.test(x.style.overflowY)) { x.style.overflow = 'visible'; x.style.height = 'auto'; x.style.maxHeight = 'none'; x.style.flex = 'none'; } if (x.style.position === 'sticky') x.style.position = 'static'; }); }
+  else clone.style.height = H0 + 'px';
+  const wrap = document.createElement('div');
+  wrap.setAttribute('style', `width:${W}px;padding:22px 22px 18px;background:${o.bg || '#F3F4F8'};font-family:${getComputedStyle(document.body).fontFamily};box-sizing:content-box;`);
+  if (o.title) wrap.innerHTML = `<div style="display:flex;align-items:baseline;gap:10px;margin:0 2px 14px;color:#1E1C3D"><b style="font-size:20px;font-weight:800">${esc(o.title)}</b><span style="font-size:14px;color:#6B6E85">${esc(o.sub || '')}</span></div>`;
+  wrap.appendChild(clone);
+  const box = document.createElement('div'); box.style.cssText = 'position:fixed;left:-99999px;top:0;'; box.appendChild(wrap); document.body.appendChild(box);
+  const WW = Math.ceil(wrap.getBoundingClientRect().width), HH = Math.ceil(wrap.getBoundingClientRect().height) + 2; box.remove();
+  const html = new XMLSerializer().serializeToString(wrap);
+  const sc = 2, svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${WW * sc}" height="${HH * sc}" viewBox="0 0 ${WW} ${HH}"><rect width="${WW}" height="${HH}" fill="${o.bg || '#F3F4F8'}"/><foreignObject x="0" y="0" width="${WW}" height="${HH}">${html.replace(/^<div /, '<div xmlns="http://www.w3.org/1999/xhtml" ')}</foreignObject></svg>`;
+  await agendaPng(svg, name, false);
+}
+document.addEventListener('click', e => { const b = e.target.closest('[data-pdl]'); if (!b) return; e.preventDefault();
+  const k = b.dataset.pdl, el = document.querySelector(k === 'lista' ? '.lpn .lpL' : '.lpn .lpt'); if (!el) return;
+  const sw = LRW || weekNow(), nm = `${grpCode()}_lineas-rojas_${k === 'lista' ? 'tabla' : 'resumen'}_semana-${sw}.png`;
+  b.disabled = true; toast('Creando la imagen…');
+  domPng(el, nm, {unscroll: k === 'lista', title: `${grpCode()} · Líneas rojas`, sub: `Semana ${sw} · ${hFecha(isoToday())}`})
+    .catch(er => { console.warn(er); toast('No se pudo crear la imagen'); }).finally(() => { b.disabled = false; });
+});
 
 function stage(w, bl) {
   const ps = ordered(w);

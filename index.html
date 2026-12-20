@@ -2171,6 +2171,16 @@ div.evc{cursor:default}a.evc:hover{transform:translateY(-2px);box-shadow:0 2px 4
 .lpli em{display:flex!important;justify-content:center;align-items:center;height:16px;padding:0!important;line-height:1;letter-spacing:.03em}
 .lpqhl{padding-left:10px;border-left:1px solid transparent;box-sizing:border-box}
 .lpls>.lpqh{position:sticky;top:0;z-index:2;background:#fff;flex:0 0 auto;margin-bottom:2px}
+/* v152: scroll discreto en la lista del Panorama (no tapa las tarjetas) */
+.lpls{scrollbar-width:thin;scrollbar-color:rgba(74,67,170,.22) transparent;scrollbar-gutter:stable;padding-right:8px;margin-right:-4px;padding-bottom:4px}
+.lpls::-webkit-scrollbar{width:6px}
+.lpls::-webkit-scrollbar-track{background:transparent;margin:34px 0 8px}
+.lpls::-webkit-scrollbar-thumb{background:rgba(74,67,170,.2);border-radius:99px}
+.lpls:hover::-webkit-scrollbar-thumb{background:rgba(74,67,170,.4)}
+.lpls>.lpq{margin:0 2px}
+.lpls>.lpqh{margin:0 2px 2px}
+.lpls>.lpqh{width:auto!important}
+.lpq .lpa{display:grid!important;place-items:center;box-sizing:border-box;padding:3px!important}.lpq .lpa>.ava,.lpq .lpa>img{width:100%!important;height:100%!important;margin:0!important;box-sizing:border-box}
 </style>
 </head>
 <body>
